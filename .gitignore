@@ -1,0 +1,49 @@
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.flattened-pom.xml
+
+# Node & Angular
+node_modules/
+dist/
+.angular/
+tmp/
+out-tsc/
+bazel-out/
+.npm/
+
+# IDE & OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+*.swp
+
+# Docker volumes & Local Secrets
+docker/.env
+!docker/.env.example
+
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.log
+*.user
+.vs/
+.idea/
+node_modules/
+bin/
+obj/
+*.tfstate*
+*.tfvars
