@@ -12,7 +12,10 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((error: HttpErrorResponse) => {
       let errorMessage = 'Ocurrió un error en el servidor';
 
-      if (error.error && error.error.message) {
+      if (error.status === 401 && !req.url.endsWith('/auth/login')) {
+        authService.logout();
+        errorMessage = 'La sesión ha caducado';
+      } else if (error.error && error.error.message) {
         errorMessage = error.error.message;
       } else if (error.status === 401) {
         errorMessage = 'Sesión expirada o credenciales inválidas';

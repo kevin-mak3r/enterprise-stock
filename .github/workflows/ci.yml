@@ -1,4 +1,4 @@
-name: EnterpriseStock CI/CD Pipeline
+name: EnterpriseStock CI
 
 on:
   push:
@@ -6,19 +6,23 @@ on:
   pull_request:
     branches: [ main, master, develop ]
 
+permissions:
+  contents: read
+
 jobs:
   backend-build-and-test:
     name: Backend Build & Tests (Spring Boot + Oracle Architecture)
     runs-on: ubuntu-latest
+    timeout-minutes: 12
 
     steps:
       - name: Checkout Código Fuente
         uses: actions/checkout@v4
 
-      - name: Configurar JDK 17
+      - name: Configurar JDK 21
         uses: actions/setup-java@v4
         with:
-          java-version: '17'
+          java-version: '21'
           distribution: 'temurin'
           cache: maven
 
@@ -26,34 +30,40 @@ jobs:
         working-directory: backend
         run: |
           chmod +x mvnw
-          ./mvnw clean test
+          ./mvnw clean verify
 
   frontend-build:
-    name: Frontend Build & Compilation (Angular 18 + Material)
+    name: Frontend Build & Compilation (Angular 22 + Material)
     runs-on: ubuntu-latest
+    timeout-minutes: 12
 
     steps:
       - name: Checkout Código Fuente
         uses: actions/checkout@v4
 
-      - name: Configurar Node.js 20
+      - name: Configurar Node.js 24
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           cache: 'npm'
-          cache-dependency-path: frontend/package.json
+          cache-dependency-path: frontend/package-lock.json
 
       - name: Instalar Dependencias
         working-directory: frontend
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
+
+      - name: Pruebas y cobertura Angular
+        working-directory: frontend
+        run: npm test
 
       - name: Compilar Aplicación Angular en Producción
         working-directory: frontend
-        run: npm run build -- --configuration production
+        run: npm run build
 
   docker-syntax-check:
     name: Docker & Compose Syntax Validation
     runs-on: ubuntu-latest
+    timeout-minutes: 12
 
     steps:
       - name: Checkout Código Fuente
@@ -63,3 +73,4 @@ jobs:
         run: |
           docker build --check -f backend/Dockerfile backend/
           docker build --check -f frontend/Dockerfile frontend/
+          docker build --check docker/oracle-build/

@@ -187,7 +187,7 @@ import { PurchaseOrder, Supplier, Warehouse, Product, OrderStatus } from '../../
                   </div>
                   <div class="form-field qty-field">
                     <label>A Recibir Ahora *</label>
-                    <input type="number" step="1" min="0.0001" formControlName="quantityReceived" class="input-ctrl">
+                    <input type="number" step="0.0001" min="0" formControlName="quantityReceived" class="input-ctrl">
                   </div>
                 </div>
               </div>
@@ -200,7 +200,7 @@ import { PurchaseOrder, Supplier, Warehouse, Product, OrderStatus } from '../../
 
             <div class="modal-footer">
               <button type="button" class="btn-cancel" (click)="closeReceiveModal()">Cancelar</button>
-              <button type="submit" class="btn-primary" [disabled]="receiveForm.invalid || isReceiving">
+              <button type="submit" class="btn-primary" [disabled]="!canReceive || isReceiving">
                 <mat-spinner diameter="18" *ngIf="isReceiving"></mat-spinner>
                 <span *ngIf="!isReceiving">Confirmar Entrada a Inventario</span>
               </button>
@@ -388,7 +388,7 @@ export class PurchasesComponent implements OnInit {
   }
 
   savePo(): void {
-    if (this.poForm.invalid) return;
+    if (this.isSaving || !this.itemsArray.length || this.poForm.invalid) return;
 
     this.isSaving = true;
     this.erpService.createPurchaseOrder(this.poForm.value).subscribe({
@@ -420,7 +420,7 @@ export class PurchasesComponent implements OnInit {
       const pending = item.quantityOrdered - (item.quantityReceived || 0);
       this.receiveItemsArray.push(this.fb.group({
         poItemId: [item.poItemId, [Validators.required]],
-        quantityReceived: [pending > 0 ? pending : 0, [Validators.required, Validators.min(0.0001)]]
+        quantityReceived: [Math.max(0, pending), [Validators.required, Validators.min(0), Validators.max(Math.max(0, pending)), Validators.pattern(/^\d+(\.\d{1,4})?$/)]]
       }));
     }
 
@@ -432,11 +432,16 @@ export class PurchasesComponent implements OnInit {
     this.selectedPo = null;
   }
 
+  get canReceive(): boolean {
+    return this.receiveForm.valid && this.receiveItemsArray.controls.some(row => row.value.quantityReceived > 0);
+  }
+
   submitReceive(): void {
-    if (this.receiveForm.invalid || !this.selectedPo) return;
+    if (this.isReceiving || !this.canReceive || !this.selectedPo) return;
 
     this.isReceiving = true;
-    this.erpService.receiveGoods(this.selectedPo.poId, this.receiveForm.value).subscribe({
+    const items = this.receiveItemsArray.controls.map(row => row.value).filter(row => row.quantityReceived > 0);
+    this.erpService.receiveGoods(this.selectedPo.poId, { ...this.receiveForm.value, items }).subscribe({
       next: (res) => {
         this.isReceiving = false;
         this.notify.success(`Mercancía ingresada a inventario para la OC ${res.data.poNumber}.`);

@@ -31,12 +31,13 @@ public class SecurityConfig {
             .cors(Customizer.withDefaults())
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(auth -> auth
+                .requestMatchers(org.springframework.http.HttpMethod.POST, "/auth/login").permitAll()
                 .requestMatchers(
-                    "/auth/**",
+
                     "/docs/**",
                     "/swagger-ui/**",
                     "/swagger-ui.html",
-                    "/actuator/**"
+                    "/actuator/health"
                 ).permitAll()
                 .anyRequest().authenticated()
             )

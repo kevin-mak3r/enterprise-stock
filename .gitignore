@@ -47,3 +47,4 @@ bin/
 obj/
 *.tfstate*
 *.tfvars
+/frontend/coverage/

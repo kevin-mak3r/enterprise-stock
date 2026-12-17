@@ -46,16 +46,16 @@ import { ThemeService } from '../../core/services/theme.service';
 
           <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
             <div class="form-group">
-              <label>Usuario</label>
-              <input type="text" formControlName="username" placeholder="Ej: admin" class="custom-input">
+              <label for="username">Usuario</label>
+              <input id="username" autocomplete="username" type="text" formControlName="username" placeholder="Ej: admin" class="custom-input">
               <span class="error-msg" *ngIf="loginForm.get('username')?.touched && loginForm.get('username')?.invalid">
                 El usuario es requerido
               </span>
             </div>
 
             <div class="form-group">
-              <label>Contraseña</label>
-              <input type="password" formControlName="password" placeholder="••••••••" class="custom-input">
+              <label for="password">Contraseña</label>
+              <input #passwordField id="password" autocomplete="current-password" type="password" formControlName="password" placeholder="••••••••" class="custom-input">
               <span class="error-msg" *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.invalid">
                 La contraseña es requerida
               </span>
@@ -69,17 +69,17 @@ import { ThemeService } from '../../core/services/theme.service';
 
           <!-- Acceso Rápido para Pruebas y Demostración -->
           <div class="demo-box">
-            <span class="demo-title">Credenciales de Prueba (Demo Instantáneo):</span>
+            <span class="demo-title">Elige un perfil de prueba e introduce su contraseña</span>
             <div class="demo-buttons">
-              <button type="button" class="demo-btn" (click)="quickLogin('admin', '')">
+              <button type="button" class="demo-btn" (click)="quickLogin('admin', passwordField)" [disabled]="isLoading">
                 <mat-icon>admin_panel_settings</mat-icon>
                 <span>Admin</span>
               </button>
-              <button type="button" class="demo-btn" (click)="quickLogin('manager', '')">
+              <button type="button" class="demo-btn" (click)="quickLogin('manager', passwordField)" [disabled]="isLoading">
                 <mat-icon>manage_accounts</mat-icon>
                 <span>Manager</span>
               </button>
-              <button type="button" class="demo-btn" (click)="quickLogin('operator', '')">
+              <button type="button" class="demo-btn" (click)="quickLogin('operator', passwordField)" [disabled]="isLoading">
                 <mat-icon>person</mat-icon>
                 <span>Operador</span>
               </button>
@@ -306,7 +306,7 @@ export class LoginComponent {
   });
 
   onSubmit(): void {
-    if (this.loginForm.invalid) return;
+    if (this.isLoading || this.loginForm.invalid) return;
 
     this.isLoading = true;
     this.authService.login(this.loginForm.value).subscribe({
@@ -321,8 +321,8 @@ export class LoginComponent {
     });
   }
 
-  quickLogin(user: string, pass: string): void {
-    this.loginForm.setValue({ username: user, password: pass });
-    this.onSubmit();
+  quickLogin(user: string, field: HTMLInputElement): void {
+    this.loginForm.setValue({ username: user, password: '' });
+    field.focus();
   }
 }

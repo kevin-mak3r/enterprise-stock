@@ -1,20 +1,19 @@
 services:
   oracle-db:
-    image: container-registry.oracle.com/database/free:latest
-    container_name: enterprisestock-oracle
-    restart: unless-stopped
+    build: ./oracle-build
+    image: enterprise6-oracle:local
+    stop_grace_period: 3m
+    container_name: enterprise-phase3-oracle
+    restart: "no"
     ports:
-      - "1521:1521"
-      - "5500:5500"
+      - "127.0.0.1:1521:1521"
     environment:
       - ORACLE_PWD=${ORACLE_SYS_PWD:?}
       - ORACLE_CHARACTERSET=AL32UTF8
     volumes:
       - oracle-data:/opt/oracle/oradata
-      - ../database/oracle-init:/opt/oracle/scripts/setup:ro
-      - ../database/oracle-init:/container-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "echo 'SELECT 1 FROM DUAL;' | sqlplus -s -l system/$${ORACLE_PWD}@localhost:1521/FREEPDB1 || exit 1"]
+      test: ["CMD-SHELL", "echo 'select open_mode from v$$pdbs where con_id=3;' | sqlplus -s -l / as sysdba | grep -q 'READ WRITE'"]
       interval: 15s
       timeout: 10s
       retries: 15
@@ -27,17 +26,20 @@ services:
       context: ../backend
       dockerfile: Dockerfile
     container_name: enterprisestock-backend
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "8085:8085"
+      - "127.0.0.1:8085:8085"
     environment:
       - SERVER_PORT=8085
+      - SPRING_FLYWAY_ENABLED=true
+      - MANAGEMENT_ENDPOINT_HEALTH_SHOW_DETAILS=never
+      - MANAGEMENT_ENDPOINTS_WEB_EXPOSURE_INCLUDE=health
       - SPRING_PROFILES_ACTIVE=prod
       - SPRING_DATASOURCE_URL=jdbc:oracle:thin:@oracle-db:1521/FREEPDB1
       - SPRING_DATASOURCE_USERNAME=${DB_USER:-ENTERPRISE_STOCK}
       - SPRING_DATASOURCE_PASSWORD=${DB_PASSWORD:?}
       - JWT_SECRET=${JWT_SECRET:?}
-      - CORS_ALLOWED_ORIGINS=http://localhost:4200,http://localhost:80
+      - CORS_ALLOWED_ORIGINS=http://localhost:4200,http://127.0.0.1:4200
     depends_on:
       oracle-db:
         condition: service_healthy
@@ -49,9 +51,9 @@ services:
       context: ../frontend
       dockerfile: Dockerfile
     container_name: enterprisestock-frontend
-    restart: unless-stopped
+    restart: "no"
     ports:
-      - "4200:80"
+      - "127.0.0.1:4200:80"
     depends_on:
       - enterprisestock-backend
     networks:
@@ -59,9 +61,10 @@ services:
 
 volumes:
   oracle-data:
-    name: enterprisestock-oracle-data
+    external: true
+    name: enterprise-local-data
 
 networks:
   enterprisestock-net:
-    name: enterprisestock-network
+    name: enterprise-phase3-network
     driver: bridge

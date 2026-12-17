@@ -76,7 +76,7 @@ public class JwtTokenProvider {
                     .parseSignedClaims(token);
             return true;
         } catch (JwtException | IllegalArgumentException e) {
-            log.warn("Token JWT inválido o expirado: {}", e.getMessage());
+            log.debug("Token JWT inválido o expirado");
             return false;
         }
     }

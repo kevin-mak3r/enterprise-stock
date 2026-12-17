@@ -22,4 +22,4 @@ app:
     secret: ${random.uuid}${random.uuid}
     expiration-ms: 3600000
   cors:
-    allowed-origins: "*"
+    allowed-origins: "http://localhost:4200"

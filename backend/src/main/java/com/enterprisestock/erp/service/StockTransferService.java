@@ -98,7 +98,7 @@ public class StockTransferService {
      */
     @Transactional
     public StockTransferDto completeTransfer(Long transferId) {
-        StockTransfer transfer = transferRepository.findById(transferId)
+        StockTransfer transfer = transferRepository.findLockedByTransferId(transferId)
                 .orElseThrow(() -> new ResourceNotFoundException("Transferencia", "id", transferId));
 
         if (transfer.getStatus() == TransferStatus.COMPLETED) {
@@ -121,19 +121,22 @@ public class StockTransferService {
                     .referenceId(transfer.getTransferNumber())
                     .notes("Transferencia enviada a " + transfer.getDestinationWarehouse().getName())
                     .build();
-            movementService.processMovementWithUser(outRequest, currentUser);
+            var outgoing = movementService.processMovementWithUser(outRequest, currentUser);
 
             // 2. Entrada a almacén destino
             InventoryMovementRequest inRequest = InventoryMovementRequest.builder()
                     .productId(item.getProduct().getProductId())
                     .warehouseId(transfer.getDestinationWarehouse().getWarehouseId())
                     .movementType(MovementType.TRANSFER_IN)
+                    .unitCost(outgoing.getUnitCost())
                     .quantity(item.getQuantityRequested())
                     .referenceType("STOCK_TRANSFER")
                     .referenceId(transfer.getTransferNumber())
                     .notes("Transferencia recibida desde " + transfer.getSourceWarehouse().getName())
                     .build();
             movementService.processMovementWithUser(inRequest, currentUser);
+            item.setQuantitySent(item.getQuantityRequested());
+            item.setQuantityReceived(item.getQuantityRequested());
         }
 
         transfer.setStatus(TransferStatus.COMPLETED);

@@ -11,11 +11,11 @@ Verifique que su sistema cuente con las siguientes herramientas instaladas (o co
 | Herramienta | Versión Mínima | Versión Detectada en el Sistema |
 |---|---|---|
 | Sistema Operativo | Windows 11 (x64) | Windows 11 Pro 64-bit |
-| Java JDK | JDK 17 o superior | JDK 19.0.2 (`C:\Program Files\Java\jdk-19`) |
+| Java JDK | 21 | Eclipse Temurin 21 (Docker) |
 | Maven | 3.8+ (o Maven Wrapper) | Maven 3.10.0 + `./mvnw.cmd` incluido |
-| Node.js | v18 o superior | v22.16.0 |
-| npm | v9 o superior | 10.9.2 |
-| Angular CLI | 18 | 18.2.14 |
+| Node.js | 24 | 24.24.0 (aislado) |
+| npm | 11 | 11.21.3 |
+| Angular CLI | 22 | 22.3.2 |
 | Docker Desktop | Con soporte WSL2 | Instalado |
 | DBeaver | 24+ | DBeaver Community 25.0.1 |
 
@@ -63,7 +63,7 @@ Para inspeccionar las tablas, datos y ejecutar consultas de práctica:
 
 ---
 
-## 4. Paso 3: Ejecutar el Backend (Spring Boot 3.2.5)
+## 4. Paso 3: Ejecutar el Backend (Spring Boot 4.2.0)
 
 El backend de EnterpriseStock está configurado en el puerto **`8085`** para evitar colisiones con el proceso del sistema de Windows (`svchost.exe` en el puerto 8080).
 
@@ -89,7 +89,7 @@ El backend de EnterpriseStock está configurado en el puerto **`8085`** para evi
 
 ---
 
-## 5. Paso 4: Ejecutar el Frontend (Angular 18)
+## 5. Paso 4: Ejecutar el Frontend (Angular 22)
 
 1. Abra otra terminal de PowerShell y sitúese en la carpeta `frontend`:
    ```powershell

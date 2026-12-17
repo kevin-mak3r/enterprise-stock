@@ -1,12 +1,12 @@
 # Multi-stage Dockerfile for EnterpriseStock Spring Boot Backend
-FROM maven:3.9.6-eclipse-temurin-17 AS builder
+FROM maven:3.9-eclipse-temurin-21 AS builder
 WORKDIR /app
 COPY pom.xml .
-RUN mvn dependency:go-offline -B
-COPY src ./src
-RUN mvn clean package -DskipTests -B
 
-FROM eclipse-temurin:17-jre-jammy
+COPY src ./src
+RUN --mount=type=cache,target=/root/.m2 mvn verify -B -ntp
+
+FROM eclipse-temurin:21-jre-noble
 WORKDIR /app
 RUN groupadd -r spring && useradd -r -g spring spring
 USER spring:spring

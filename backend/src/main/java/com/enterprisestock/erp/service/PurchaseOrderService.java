@@ -104,7 +104,7 @@ public class PurchaseOrderService {
 
     @Transactional
     public PurchaseOrderDto approve(Long poId) {
-        PurchaseOrder po = poRepository.findById(poId)
+        PurchaseOrder po = poRepository.findLockedByPoId(poId)
                 .orElseThrow(() -> new ResourceNotFoundException("Orden de Compra", "id", poId));
 
         if (po.getStatus() != OrderStatus.PENDING) {
@@ -122,7 +122,7 @@ public class PurchaseOrderService {
      */
     @Transactional
     public PurchaseOrderDto receiveGoods(Long poId, ReceivePoRequest request) {
-        PurchaseOrder po = poRepository.findById(poId)
+        PurchaseOrder po = poRepository.findLockedByPoId(poId)
                 .orElseThrow(() -> new ResourceNotFoundException("Orden de Compra", "id", poId));
 
         if (po.getStatus() != OrderStatus.APPROVED && po.getStatus() != OrderStatus.PARTIALLY_RECEIVED) {

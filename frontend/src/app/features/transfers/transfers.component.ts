@@ -288,7 +288,12 @@ export class TransfersComponent implements OnInit {
   }
 
   saveTransfer(): void {
-    if (this.transferForm.invalid) return;
+    if (this.isSaving || this.transferForm.invalid || !this.itemsArray.length) return;
+    const {sourceWarehouseId, destinationWarehouseId} = this.transferForm.value;
+    if (sourceWarehouseId === destinationWarehouseId) {
+      this.notify.error('Selecciona un almacén de destino distinto del origen.');
+      return;
+    }
 
     this.isSaving = true;
     this.erpService.createStockTransfer(this.transferForm.value).subscribe({

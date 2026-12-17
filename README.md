@@ -1,14 +1,16 @@
 # EnterpriseStock ERP — Sistema Empresarial de Gestión de Inventarios
 
+[Inicio con Oracle local](docs/ORACLE_LOCAL.md) · [Pruebas, cobertura y versiones](docs/VALIDACION.md)
+
 EnterpriseStock es una plataforma ERP modular, moderna y de alta concurrencia diseñada para la gestión integral de inventarios, almacenes, compras y movimientos de existencias con trazabilidad financiera mediante Kardex permanente.
 
 ---
 
 ## 🚀 Tecnologías Principales
 
-- **Backend:** Java JDK 19, Spring Boot 3.2.5, Spring Data JPA, Spring Security (JWT sin estado), Bean Validation, Maven Wrapper (`./mvnw.cmd`), Springdoc OpenAPI 3 (Swagger).
+- **Backend:** Java JDK 21, Spring Boot 4.2.0, Spring Data JPA, Spring Security (JWT sin estado), Bean Validation, Maven Wrapper (`./mvnw.cmd`), Springdoc OpenAPI 3 (Swagger).
 - **Base de Datos:** Oracle Database Free (23c / 23ai) en contenedor Docker, Pluggable Database `FREEPDB1`, procedimientos PL/SQL, vistas analíticas, restricciones CHECK y Flyway.
-- **Frontend:** Angular 18, TypeScript, Angular Material, Angular Signals reactivas, Reactive Forms, RxJS, soporte de Dark/Light mode.
+- **Frontend:** Angular 22, TypeScript, Angular Material, Angular Signals reactivas, Reactive Forms, RxJS, soporte de Dark/Light mode.
 - **Gestión DBA:** DBeaver Community Edition (v25.0.1) como herramienta principal de inspección y práctica SQL/PLSQL.
 - **Infraestructura:** Docker Compose, Dockerfiles multi-stage, Nginx reverse proxy.
 
@@ -18,11 +20,11 @@ EnterpriseStock es una plataforma ERP modular, moderna y de alta concurrencia di
 
 ```
 02-EnterpriseStock/
-├── backend/                  # Código fuente de Spring Boot 3.2.5
+├── backend/                  # Código fuente de Spring Boot 4.2.0
 │   ├── src/main/java/        # Controladores, Servicios, Repositorios, Entidades, DTOs, Seguridad
 │   ├── src/main/resources/   # application.yml y migraciones Flyway (db/migration/)
 │   └── src/test/java/        # Pruebas automatizadas unitarias y de integración
-├── frontend/                 # Aplicación SPA Angular 18
+├── frontend/                 # Aplicación SPA Angular 22
 │   ├── src/app/core/         # Servicios con Signals, Interceptors JWT, Guards y Modelos
 │   ├── src/app/features/     # Componentes: Dashboard, Productos, Movimientos, Kardex, etc.
 │   └── src/app/layout/       # Sidebar, Topbar y Selector de Tema (Dark Mode)

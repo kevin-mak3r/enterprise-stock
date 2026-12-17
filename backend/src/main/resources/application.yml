@@ -38,8 +38,8 @@ spring:
 
   flyway:
     enabled: true
-    baseline-on-migrate: true
-    baseline-version: 0
+    baseline-on-migrate: false
+    baseline-version: 3
     locations: classpath:db/migration
     table: schema_version
 
