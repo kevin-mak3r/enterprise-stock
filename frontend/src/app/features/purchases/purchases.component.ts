@@ -1,3 +1,4 @@
+import { FullValueDirective } from '../../full-value.directive';
 import { AuthService } from '../../core/services/auth.service';
 import { ModalDirective } from '../../modal.directive';
 import { ChangeDetectionStrategy } from '@angular/core';
@@ -15,7 +16,7 @@ import { PurchaseOrder, Supplier, Warehouse, Product, OrderStatus } from '../../
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-purchases',
   standalone: true,
-  imports: [ModalDirective, CommonModule, ReactiveFormsModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule],
+  imports: [FullValueDirective, ModalDirective, CommonModule, ReactiveFormsModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule],
   template: `
     <div class="purchases-page">
       <!-- HEADER -->
@@ -102,7 +103,7 @@ import { PurchaseOrder, Supplier, Warehouse, Product, OrderStatus } from '../../
               <div class="form-row">
                 <div class="form-field">
                   <label for="purchases-1">Proveedor *</label>
-                  <select id="purchases-1" formControlName="supplierId" class="input-ctrl">
+                  <select appFullValue id="purchases-1" formControlName="supplierId" class="input-ctrl">
                     <option [ngValue]="null">Seleccione Proveedor</option>
                     <option *ngFor="let s of suppliers" [ngValue]="s.supplierId">{{ s.companyName }} (RUC: {{ s.taxId }})</option>
                   </select>
@@ -110,7 +111,7 @@ import { PurchaseOrder, Supplier, Warehouse, Product, OrderStatus } from '../../
 
                 <div class="form-field">
                   <label for="purchases-2">Almacén Destino *</label>
-                  <select id="purchases-2" formControlName="targetWarehouseId" class="input-ctrl">
+                  <select appFullValue id="purchases-2" formControlName="targetWarehouseId" class="input-ctrl">
                     <option [ngValue]="null">Seleccione Almacén</option>
                     <option *ngFor="let w of warehouses" [ngValue]="w.warehouseId">{{ w.name }}</option>
                   </select>
@@ -130,7 +131,7 @@ import { PurchaseOrder, Supplier, Warehouse, Product, OrderStatus } from '../../
                   <div *ngFor="let item of itemsArray.controls; let i = index" [formGroupName]="i" class="item-row">
                     <div class="form-field flex-2">
                       <label for="purchases-3-{{ i }}">Producto *</label>
-                      <select id="purchases-3-{{ i }}" formControlName="productId" class="input-ctrl" (change)="onProductSelected(i)">
+                      <select appFullValue id="purchases-3-{{ i }}" formControlName="productId" class="input-ctrl" (change)="onProductSelected(i)">
                         <option [ngValue]="null">Seleccione Producto</option>
                         <option *ngFor="let p of products" [ngValue]="p.productId">[{{ p.sku }}] {{ p.name }}</option>
                       </select>
@@ -230,7 +231,7 @@ import { PurchaseOrder, Supplier, Warehouse, Product, OrderStatus } from '../../
 
     .btn-receive {
       display: inline-flex; align-items: center; gap: 4px; padding: 6px 12px;
-      background: #10b981; color: white; border: none; border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+      background: #00695e; color: white; border: none; border-radius: 6px; font-size: 0.78rem; font-weight: 600; cursor: pointer;
       &:hover { opacity: 0.9; }
     }
 
@@ -262,11 +263,9 @@ import { PurchaseOrder, Supplier, Warehouse, Product, OrderStatus } from '../../
     .items-section {
       border: 1px solid var(--border-color); border-radius: 8px; padding: 16px; background: rgba(0,0,0,0.01);
       .items-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; h3 { font-size: 0.95rem; font-weight: 600; } }
-      .btn-add-item { background: transparent; border: 1px dashed var(--color-primary); color: var(--color-primary); padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; display: flex; align-items: center; gap: 4px; }
-      .item-row { display: flex; gap: 12px; align-items: flex-end; margin-bottom: 10px; }
-      .flex-2 { flex: 2; }
-      .flex-1 { flex: 1; }
-      .btn-remove { background: none; border: none; color: #ef4444; cursor: pointer; padding-bottom: 8px; }
+      .btn-add-item { min-height: 42px; background: transparent; border: 1px dashed var(--accent); color: var(--accent); padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+      .item-row { display: grid; gap: 12px; align-items: flex-end; margin-bottom: 10px; }
+      .btn-remove { background: none; border: none; color: var(--ink-red); cursor: pointer; padding-bottom: 8px; }
     }
 
     .receive-row {
@@ -295,8 +294,8 @@ import { PurchaseOrder, Supplier, Warehouse, Product, OrderStatus } from '../../
 
     .mono-text { font-family: monospace; font-size: 0.8rem; }
     .font-bold { font-weight: 700; }
-    .text-green { color: #10b981; }
-    .text-muted { color: #94a3b8; font-size: 0.75rem; }
+    .text-green { color: var(--ink-green); }
+    .text-muted { color: var(--text-muted); font-size: 0.75rem; }
     .text-sm { font-size: 0.85rem; }
     .text-center { text-align: center; }
     .py-4 { padding: 16px; }

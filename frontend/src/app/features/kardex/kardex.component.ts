@@ -1,3 +1,4 @@
+import { FullValueDirective } from '../../full-value.directive';
 import { ChangeDetectionStrategy } from '@angular/core';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -12,7 +13,7 @@ import { KardexReportItem, Product, Warehouse } from '../../core/models/models';
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-kardex',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule],
+  imports: [FullValueDirective, CommonModule, ReactiveFormsModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule],
   template: `
     <div class="kardex-page">
       <!-- HEADER -->
@@ -27,7 +28,7 @@ import { KardexReportItem, Product, Warehouse } from '../../core/models/models';
       <div class="erp-card filter-card" [formGroup]="filterForm">
         <div class="filter-group">
           <mat-icon>warehouse</mat-icon>
-          <select aria-label="Almacén" formControlName="warehouseId" class="filter-ctrl">
+          <select appFullValue aria-label="Almacén" formControlName="warehouseId" class="filter-ctrl">
             <option [ngValue]="null">Todos los Almacenes</option>
             <option *ngFor="let w of warehouses" [ngValue]="w.warehouseId">{{ w.name }}</option>
           </select>
@@ -35,7 +36,7 @@ import { KardexReportItem, Product, Warehouse } from '../../core/models/models';
 
         <div class="filter-group">
           <mat-icon>inventory_2</mat-icon>
-          <select aria-label="Producto" formControlName="productId" class="filter-ctrl">
+          <select appFullValue aria-label="Producto" formControlName="productId" class="filter-ctrl">
             <option [ngValue]="null">Todos los Productos</option>
             <option *ngFor="let p of products" [ngValue]="p.productId">[{{ p.sku }}] {{ p.name }}</option>
           </select>
@@ -43,7 +44,7 @@ import { KardexReportItem, Product, Warehouse } from '../../core/models/models';
 
         <div class="filter-group">
           <mat-icon>filter_list</mat-icon>
-          <select aria-label="Tipo de movimiento" formControlName="movementType" class="filter-ctrl">
+          <select appFullValue aria-label="Tipo de movimiento" formControlName="movementType" class="filter-ctrl">
             <option value="">Todos los Tipos</option>
             <option value="IN_PURCHASE">Compras (Entradas)</option>
             <option value="OUT_SALE">Ventas (Salidas)</option>
@@ -158,7 +159,7 @@ import { KardexReportItem, Product, Warehouse } from '../../core/models/models';
       font-family: monospace;
       font-size: 0.8rem;
       background: rgba(37, 99, 235, 0.08);
-      color: #2563eb;
+      color: var(--ink-blue);
       padding: 2px 6px;
       border-radius: 4px;
       font-weight: 600;
@@ -171,8 +172,8 @@ import { KardexReportItem, Product, Warehouse } from '../../core/models/models';
 
     .mono-text { font-family: monospace; font-size: 0.78rem; }
     .font-bold { font-weight: 700; }
-    .text-green { color: #10b981; }
-    .text-danger { color: #ef4444; }
+    .text-green { color: var(--ink-green); }
+    .text-danger { color: var(--ink-red); }
     .text-muted { color: #94a3b8; }
     .text-center { text-align: center; }
     .py-4 { padding: 16px; }

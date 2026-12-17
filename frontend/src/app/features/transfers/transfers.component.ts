@@ -1,3 +1,4 @@
+import { FullValueDirective } from '../../full-value.directive';
 import { AuthService } from '../../core/services/auth.service';
 import { ModalDirective } from '../../modal.directive';
 import { ChangeDetectionStrategy } from '@angular/core';
@@ -15,7 +16,7 @@ import { StockTransfer, Warehouse, Product } from '../../core/models/models';
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-transfers',
   standalone: true,
-  imports: [ModalDirective, CommonModule, ReactiveFormsModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule],
+  imports: [FullValueDirective, ModalDirective, CommonModule, ReactiveFormsModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule],
   template: `
     <div class="transfers-page">
       <!-- HEADER -->
@@ -93,14 +94,14 @@ import { StockTransfer, Warehouse, Product } from '../../core/models/models';
               <div class="form-row">
                 <div class="form-field">
                   <label for="transfers-1">Almacén Origen *</label>
-                  <select id="transfers-1" formControlName="sourceWarehouseId" class="input-ctrl">
+                  <select appFullValue id="transfers-1" formControlName="sourceWarehouseId" class="input-ctrl">
                     <option [ngValue]="null">Seleccione Almacén Origen</option>
                     <option *ngFor="let w of warehouses" [ngValue]="w.warehouseId">{{ w.name }}</option>
                   </select>
                 </div>
                 <div class="form-field">
                   <label for="transfers-2">Almacén Destino *</label>
-                  <select id="transfers-2" formControlName="destinationWarehouseId" class="input-ctrl">
+                  <select appFullValue id="transfers-2" formControlName="destinationWarehouseId" class="input-ctrl">
                     <option [ngValue]="null">Seleccione Almacén Destino</option>
                     <option *ngFor="let w of warehouses" [ngValue]="w.warehouseId">{{ w.name }}</option>
                   </select>
@@ -117,10 +118,10 @@ import { StockTransfer, Warehouse, Product } from '../../core/models/models';
                 </div>
 
                 <div formArrayName="items" class="items-list">
-                  <div *ngFor="let item of itemsArray.controls; let i = index" [formGroupName]="i" class="item-row">
+                  <div *ngFor="let item of itemsArray.controls; let i = index" [formGroupName]="i" class="item-row transfer-line">
                     <div class="form-field flex-2">
                       <label for="transfers-3-{{ i }}">Producto *</label>
-                      <select id="transfers-3-{{ i }}" formControlName="productId" class="input-ctrl">
+                      <select appFullValue id="transfers-3-{{ i }}" formControlName="productId" class="input-ctrl">
                         <option [ngValue]="null">Seleccione Producto</option>
                         <option *ngFor="let p of products" [ngValue]="p.productId">[{{ p.sku }}] {{ p.name }}</option>
                       </select>
@@ -163,7 +164,7 @@ import { StockTransfer, Warehouse, Product } from '../../core/models/models';
       align-items: center;
       gap: 6px;
       padding: 6px 12px;
-      background: #10b981;
+      background: #00695e;
       color: white;
       border: none;
       border-radius: 6px;
@@ -202,11 +203,9 @@ import { StockTransfer, Warehouse, Product } from '../../core/models/models';
       border: 1px solid var(--border-color);
       border-radius: 8px; padding: 16px; background: rgba(0,0,0,0.01);
       .items-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; h3 { font-size: 0.95rem; font-weight: 600; } }
-      .btn-add-item { background: transparent; border: 1px dashed var(--color-primary); color: var(--color-primary); padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; display: flex; align-items: center; gap: 4px; }
-      .item-row { display: flex; gap: 12px; align-items: flex-end; margin-bottom: 10px; }
-      .flex-2 { flex: 2; }
-      .flex-1 { flex: 1; }
-      .btn-remove { background: none; border: none; color: #ef4444; cursor: pointer; padding-bottom: 8px; }
+      .btn-add-item { min-height: 42px; background: transparent; border: 1px dashed var(--accent); color: var(--accent); padding: 4px 10px; border-radius: 6px; font-size: 0.75rem; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+      .item-row { display: grid; gap: 12px; align-items: flex-end; margin-bottom: 10px; }
+      .btn-remove { background: none; border: none; color: var(--ink-red); cursor: pointer; padding-bottom: 8px; }
     }
 
     .form-field {
@@ -223,7 +222,7 @@ import { StockTransfer, Warehouse, Product } from '../../core/models/models';
 
     .mono-text { font-family: monospace; font-size: 0.8rem; }
     .font-bold { font-weight: 700; }
-    .text-green { color: #10b981; }
+    .text-green { color: var(--ink-green); }
     .text-sm { font-size: 0.85rem; }
     .text-center { text-align: center; }
     .py-4 { padding: 16px; }

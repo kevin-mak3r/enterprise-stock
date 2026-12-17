@@ -26,3 +26,15 @@ main{overflow:auto;flex:1;padding:clamp(16px,2.3vw,36px);outline:none}
  header{height:60px;padding:0 8px;gap:5px}
 }
 @media(max-width:650px){.user{display:none}.avatar{height:30px;width:30px}main{padding:14px}}
+header { flex: none; }
+header button, .brand button { flex: none; }
+header strong { min-width: 0; overflow-wrap: anywhere; }
+@media(max-width: 370px) {
+  header .avatar { display: none; }
+  .brand { padding-inline: 12px; gap: 8px; }
+}
+@media(max-height: 500px) {
+  nav a { min-height: 42px; }
+  .section { margin-top: 10px; }
+  .brand { padding-block: 8px; }
+}

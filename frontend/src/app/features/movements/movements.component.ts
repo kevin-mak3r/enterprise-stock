@@ -1,3 +1,4 @@
+import { FullValueDirective } from '../../full-value.directive';
 import { ChangeDetectionStrategy } from '@angular/core';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -13,14 +14,14 @@ import { Product, Warehouse, InventoryBalance, InventoryMovement, MovementType }
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-movements',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule],
+  imports: [FullValueDirective, CommonModule, ReactiveFormsModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule],
   template: `
     <div class="movements-page">
       <!-- HEADER -->
       <div class="page-header">
         <div>
           <h1>Movimientos de inventario</h1>
-          <p>Registro atómico de entradas, salidas y ajustes con control de concurrencia en Oracle Database</p>
+          <p>Registra entradas, salidas y ajustes de inventario</p>
         </div>
       </div>
 
@@ -37,7 +38,7 @@ import { Product, Warehouse, InventoryBalance, InventoryMovement, MovementType }
             <div class="form-row">
               <div class="form-field">
                 <label for="movements-1">Almacén *</label>
-                <select id="movements-1" formControlName="warehouseId" class="input-ctrl" (change)="checkBalance()">
+                <select appFullValue id="movements-1" formControlName="warehouseId" class="input-ctrl" (change)="checkBalance()">
                   <option [ngValue]="null">Seleccione Almacén</option>
                   <option *ngFor="let w of warehouses" [ngValue]="w.warehouseId">{{ w.name }} ({{ w.code }})</option>
                 </select>
@@ -45,7 +46,7 @@ import { Product, Warehouse, InventoryBalance, InventoryMovement, MovementType }
 
               <div class="form-field">
                 <label for="movements-2">Producto *</label>
-                <select id="movements-2" formControlName="productId" class="input-ctrl" (change)="checkBalance()">
+                <select appFullValue id="movements-2" formControlName="productId" class="input-ctrl" (change)="checkBalance()">
                   <option [ngValue]="null">Seleccione Producto</option>
                   <option *ngFor="let p of products" [ngValue]="p.productId">[{{ p.sku }}] {{ p.name }}</option>
                 </select>
@@ -76,7 +77,7 @@ import { Product, Warehouse, InventoryBalance, InventoryMovement, MovementType }
             <div class="form-row">
               <div class="form-field">
                 <label for="movements-3">Tipo de Operación *</label>
-                <select id="movements-3" formControlName="movementType" class="input-ctrl">
+                <select appFullValue id="movements-3" formControlName="movementType" class="input-ctrl">
                   <option value="IN_PURCHASE">ENTRADA — Compra de Mercadería</option>
                   <option value="OUT_SALE">SALIDA — Despacho / Venta</option>
                   <option value="ADJUST_IN">AJUSTE (+) — Corrección Positiva</option>
@@ -94,12 +95,12 @@ import { Product, Warehouse, InventoryBalance, InventoryMovement, MovementType }
             <div class="form-row">
               <div class="form-field">
                 <label for="movements-5">Costo Unitario (S/ - Opcional)</label>
-                <input id="movements-5" type="number" step="0.01" formControlName="unitCost" class="input-ctrl" placeholder="Dejar vacío para costo promedio">
+                <input id="movements-5" type="number" step="0.01" formControlName="unitCost" class="input-ctrl" placeholder="Vacío usa el costo promedio">
               </div>
 
               <div class="form-field">
                 <label for="movements-6">Documento de Referencia</label>
-                <input id="movements-6" type="text" formControlName="referenceId" class="input-ctrl" placeholder="Ej: FACT-00124 o GUIA-889">
+                <input id="movements-6" type="text" formControlName="referenceId" class="input-ctrl" placeholder="Ej. FACT-00124">
               </div>
             </div>
 
@@ -110,7 +111,7 @@ import { Product, Warehouse, InventoryBalance, InventoryMovement, MovementType }
 
             <button type="submit" class="btn-primary w-full mt-2" [disabled]="movementForm.invalid || isSubmitting">
               <mat-spinner aria-label="Procesando" diameter="20" *ngIf="isSubmitting"></mat-spinner>
-              <span *ngIf="!isSubmitting">Ejecutar Transacción en Oracle Database</span>
+              <span *ngIf="!isSubmitting">Registrar movimiento</span>
             </button>
           </form>
         </div>
@@ -174,8 +175,8 @@ import { Product, Warehouse, InventoryBalance, InventoryMovement, MovementType }
       grid-template-columns: 1fr;
       gap: 24px;
 
-      @media (min-width: 1024px) {
-        grid-template-columns: 480px 1fr;
+      @media (min-width: 1280px) {
+        grid-template-columns: minmax(390px, 40%) minmax(0, 1fr);
       }
     }
 
@@ -191,7 +192,7 @@ import { Product, Warehouse, InventoryBalance, InventoryMovement, MovementType }
 
     .form-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
       gap: 16px;
       margin-bottom: 14px;
     }
@@ -218,7 +219,7 @@ import { Product, Warehouse, InventoryBalance, InventoryMovement, MovementType }
 
         &:focus {
           outline: none;
-          border-color: var(--color-primary);
+          border-color: var(--accent);
         }
       }
     }
@@ -248,9 +249,9 @@ import { Product, Warehouse, InventoryBalance, InventoryMovement, MovementType }
     .text-center { text-align: center; }
     .py-4 { padding: 16px; }
     .font-bold { font-weight: 700; }
-    .text-green { color: #10b981; }
-    .text-amber { color: #f59e0b; }
-    .text-blue { color: #2563eb; }
+    .text-green { color: var(--ink-green); }
+    .text-amber { color: var(--ink-gold); }
+    .text-blue { color: var(--ink-blue); }
   `]
 })
 export class MovementsComponent implements OnInit {

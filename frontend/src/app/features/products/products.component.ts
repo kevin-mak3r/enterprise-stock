@@ -1,3 +1,4 @@
+import { FullValueDirective } from '../../full-value.directive';
 import { AuthService } from '../../core/services/auth.service';
 import { ModalDirective } from '../../modal.directive';
 import { ChangeDetectionStrategy } from '@angular/core';
@@ -16,7 +17,7 @@ import { Product, Category } from '../../core/models/models';
   changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-products',
   standalone: true,
-  imports: [ModalDirective, CommonModule, ReactiveFormsModule, MatIconModule, MatButtonModule, MatDialogModule, MatProgressSpinnerModule],
+  imports: [FullValueDirective, ModalDirective, CommonModule, ReactiveFormsModule, MatIconModule, MatButtonModule, MatDialogModule, MatProgressSpinnerModule],
   template: `
     <div class="products-page">
       <!-- HEADER -->
@@ -140,7 +141,7 @@ import { Product, Category } from '../../core/models/models';
               <div class="form-row">
                 <div class="form-field">
                   <label for="products-5">Categoría *</label>
-                  <select id="products-5" formControlName="categoryId" class="input-ctrl">
+                  <select appFullValue id="products-5" formControlName="categoryId" class="input-ctrl">
                     <option [ngValue]="null">Seleccione Categoría</option>
                     <option *ngFor="let cat of categories" [ngValue]="cat.categoryId">{{ cat.name }}</option>
                   </select>
@@ -247,7 +248,7 @@ import { Product, Category } from '../../core/models/models';
     .sku-badge {
       font-family: monospace;
       font-weight: 700;
-      color: var(--color-primary);
+      color: var(--accent);
       background: rgba(37, 99, 235, 0.1);
       padding: 3px 8px;
       border-radius: 6px;
@@ -266,11 +267,11 @@ import { Product, Category } from '../../core/models/models';
 
       &.stock-ok {
         background: rgba(16, 185, 129, 0.15);
-        color: #10b981;
+        color: var(--ink-green);
       }
       &.stock-low {
         background: rgba(239, 68, 68, 0.15);
-        color: #ef4444;
+        color: var(--ink-red);
       }
     }
 
@@ -349,7 +350,7 @@ import { Product, Category } from '../../core/models/models';
 
           &:focus {
             outline: none;
-            border-color: var(--color-primary);
+            border-color: var(--accent);
           }
         }
       }

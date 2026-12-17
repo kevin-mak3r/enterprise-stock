@@ -56,3 +56,13 @@ El script scripts/verify-isolated.cjs modifica datos. Solo se debe ejecutar con 
 | 6 durante 60 s | 17 013 | 0 | 17 ms | 49 ms | 79 ms | 283,4 |
 
 La medición incluye la respuesta y la lectura de JSON. El volumen de datos es pequeño. Quedan por medir cargas largas, conjuntos grandes y transferencias en direcciones opuestas.
+
+## Regresión visual del ERP local
+
+La prueba Vitest de `frontend/tests/responsive.spec.ts` verifica la ayuda de selección cuando cambia el ancho. Para comprobar el diseño real en navegador, usar datos de prueba con nombres largos y una orden aprobada pendiente de recibir.
+
+1. Revisar el acceso y las nueve vistas del menú en 320, 390, 600, 721, 768, 900, 1024, 1101, 1366, 1920 y 2560 píxeles CSS. Comprobar tanto la página como el ancho interno de tarjetas, formularios, filas y diálogos. Las tablas anchas deben desplazarse únicamente dentro de su región enfocable.
+2. Abrir Movimientos, seleccionar almacén y producto y comprobar que los controles quedan dentro de su tarjeta. Si se acorta una selección, el valor completo debe aparecer debajo.
+3. Abrir los formularios de productos, proveedores, almacenes, compras y transferencias. Añadir una segunda línea en compras y transferencias. Revisar precio, cantidad y botones de eliminación. Abrir también la recepción. Cerrar sin confirmar ninguna operación.
+4. Comprobar con teclado que Escape cierra el menú o diálogo y devuelve el foco. En pantallas bajas, verificar que se alcanza el pie del diálogo desplazándose verticalmente.
+5. Revisar contraste y etiquetas con axe en 390, 768 y 1366 píxeles en ambos temas. Complementar con lectura de pantalla y pruebas táctiles en dispositivos físicos.

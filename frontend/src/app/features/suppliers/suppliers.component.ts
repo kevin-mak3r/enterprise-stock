@@ -129,7 +129,7 @@ import { Supplier } from '../../core/models/models';
   styles: [`
     .suppliers-page { display: flex; flex-direction: column; gap: 20px; }
     .page-header { display: flex; justify-content: space-between; align-items: center; h1 { font-size: 1.5rem; font-weight: 700; } p { font-size: 0.85rem; color: var(--text-muted); } }
-    .email-link { color: var(--color-primary); text-decoration: none; &:hover { text-decoration: underline; } }
+    .email-link { color: var(--accent); text-decoration: none; &:hover { text-decoration: underline; } }
 
     .modal-backdrop {
       position: fixed; top: 0; left: 0; width: 100%; height: 100%;

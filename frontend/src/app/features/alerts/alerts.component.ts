@@ -134,7 +134,7 @@ import { StockAlert } from '../../core/models/models';
       font-family: monospace;
       font-size: 0.8rem;
       background: rgba(37, 99, 235, 0.08);
-      color: #2563eb;
+      color: var(--ink-blue);
       padding: 2px 6px;
       border-radius: 4px;
       font-weight: 600;
@@ -168,9 +168,9 @@ import { StockAlert } from '../../core/models/models';
       p { font-size: 0.875rem; color: var(--text-muted); }
     }
 
-    .text-danger { color: #ef4444; }
-    .text-amber { color: #f59e0b; }
-    .text-green { color: #10b981; }
+    .text-danger { color: var(--ink-red); }
+    .text-amber { color: var(--ink-gold); }
+    .text-green { color: var(--ink-green); }
     .font-bold { font-weight: 700; }
   `]
 })

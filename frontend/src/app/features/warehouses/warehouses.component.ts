@@ -113,11 +113,13 @@ import { Warehouse } from '../../core/models/models';
 
     .warehouses-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
       gap: 20px;
     }
 
     .wh-card {
+      min-width: 0;
+      overflow-wrap: anywhere;
       padding: 24px;
       display: flex;
       flex-direction: column;
@@ -133,7 +135,7 @@ import { Warehouse } from '../../core/models/models';
           height: 48px;
           border-radius: 12px;
           background: rgba(37, 99, 235, 0.12);
-          color: #2563eb;
+          color: var(--ink-blue);
           display: flex;
           align-items: center;
           justify-content: center;
@@ -143,7 +145,7 @@ import { Warehouse } from '../../core/models/models';
         .wh-title {
           display: flex;
           flex-direction: column;
-          .wh-code { font-family: monospace; font-size: 0.75rem; color: #2563eb; font-weight: 700; }
+          .wh-code { font-family: monospace; font-size: 0.75rem; color: var(--ink-blue); font-weight: 700; }
           h3 { font-size: 1.1rem; font-weight: 700; margin: 0; }
         }
       }
