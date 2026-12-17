@@ -10,7 +10,7 @@ Esta guía didáctica está diseñada para explicar los conceptos fundamentales 
 **Spring Boot** es un framework de desarrollo en Java que simplifica la creación de aplicaciones listas para producción mediante el paradigma de *convención sobre configuración* y *servidores embebidos* (como Apache Tomcat). En lugar de configurar manualmente decenas de archivos XML o clases complejas de configuración web, Spring Boot auto-configura los componentes según las dependencias declaradas en el archivo `pom.xml`.
 
 - **En este proyecto:**
-  Ver archivo: [EnterpriseStockApplication.java](file:///D:/Repositorio/OWN-PROYECT/02-EnterpriseStock/backend/src/main/java/com/enterprisestock/EnterpriseStockApplication.java)
+  Ver archivo: [EnterpriseStockApplication.java](../backend/src/main/java/com/enterprisestock/EnterpriseStockApplication.java)
   ```java
   @SpringBootApplication
   public class EnterpriseStockApplication {
@@ -32,7 +32,7 @@ Esta guía didáctica está diseñada para explicar los conceptos fundamentales 
 - **Spring Data JPA:** Es una capa de abstracción construida sobre JPA/Hibernate. Elimina la necesidad de escribir código repetitivo (Boilerplate) de acceso a datos permitiendo definir interfaces que heredan de `JpaRepository`.
 
 - **En este proyecto:**
-  Hibernate se configura en [application.yml](file:///D:/Repositorio/OWN-PROYECT/02-EnterpriseStock/backend/src/main/resources/application.yml) con el dialecto `org.hibernate.dialect.OracleDialect` para que sepa cómo manejar secuencias, bloqueos `FOR UPDATE` y tipos de datos propios de Oracle.
+  Hibernate se configura en [application.yml](../backend/src/main/resources/application.yml) con el dialecto `org.hibernate.dialect.OracleDialect` para que sepa cómo manejar secuencias, bloqueos `FOR UPDATE` y tipos de datos propios de Oracle.
 
 ---
 
@@ -40,7 +40,7 @@ Esta guía didáctica está diseñada para explicar los conceptos fundamentales 
 Una **Entidad** es una clase Java ordinaria que representa una tabla física de la base de datos relacional. Cada instancia de la entidad corresponde a una fila (tupla) de dicha tabla.
 
 - **En este proyecto:**
-  Ver archivo: [Product.java](file:///D:/Repositorio/OWN-PROYECT/02-EnterpriseStock/backend/src/main/java/com/enterprisestock/erp/model/entity/Product.java)
+  Ver archivo: [Product.java](../backend/src/main/java/com/enterprisestock/erp/model/entity/Product.java)
   ```java
   @Entity
   @Table(name = "PRODUCTS")
@@ -70,7 +70,7 @@ Una **Entidad** es una clase Java ordinaria que representa una tabla física de 
 Un **Repositorio** encapsula el almacenamiento, recuperación y búsqueda de entidades. En Spring Data JPA, solo se declara una interfaz y el framework genera en tiempo de ejecución la implementación completa.
 
 - **En este proyecto:**
-  Ver archivo: [InventoryBalanceRepository.java](file:///D:/Repositorio/OWN-PROYECT/02-EnterpriseStock/backend/src/main/java/com/enterprisestock/repository/InventoryBalanceRepository.java)
+  Ver archivo: [InventoryBalanceRepository.java](../backend/src/main/java/com/enterprisestock/repository/InventoryBalanceRepository.java)
   ```java
   @Repository
   public interface InventoryBalanceRepository extends JpaRepository<InventoryBalance, Long> {
@@ -92,7 +92,7 @@ Un **Repositorio** encapsula el almacenamiento, recuperación y búsqueda de ent
 El **Service** es el corazón de la aplicación: alberga la **lógica de negocio**. No se comunica directamente con la interfaz ni maneja protocolos HTTP; su responsabilidad es coordinar reglas empresariales, validaciones, cálculos financieros y orquestar llamadas a repositorios dentro de transacciones.
 
 - **En este proyecto:**
-  Ver archivo: [InventoryMovementService.java](file:///D:/Repositorio/OWN-PROYECT/02-EnterpriseStock/backend/src/main/java/com/enterprisestock/service/InventoryMovementService.java)
+  Ver archivo: [InventoryMovementService.java](../backend/src/main/java/com/enterprisestock/service/InventoryMovementService.java)
   En este servicio se implementa:
   - La verificación de no permitir saldos negativos.
   - El recálculo del Costo Promedio Ponderado (CPP).
@@ -104,7 +104,7 @@ El **Service** es el corazón de la aplicación: alberga la **lógica de negocio
 El **Controller** es la puerta de entrada HTTP de la aplicación. Maneja las peticiones web (`GET`, `POST`, `PUT`, `DELETE`), extrae los parámetros o el cuerpo JSON de la solicitud, delega el trabajo al Service correspondiente y empaqueta el resultado en una respuesta HTTP adecuada con su respectivo código de estado (ej. 200 OK, 201 Created, 400 Bad Request).
 
 - **En este proyecto:**
-  Ver archivo: [InventoryMovementController.java](file:///D:/Repositorio/OWN-PROYECT/02-EnterpriseStock/backend/src/main/java/com/enterprisestock/erp/controller/InventoryMovementController.java)
+  Ver archivo: [InventoryMovementController.java](../backend/src/main/java/com/enterprisestock/erp/controller/InventoryMovementController.java)
   ```java
   @RestController
   @RequestMapping("/api/v1/inventory")
@@ -133,7 +133,7 @@ Un **DTO** es un objeto simple diseñado exclusivamente para transportar datos e
   3. **Desacoplamiento:** Permite que la estructura de la base de datos cambie sin romper las interfaces de los clientes que consumen la API.
 
 - **En este proyecto:**
-  Ver archivos: [InventoryMovementRequest.java](file:///D:/Repositorio/OWN-PROYECT/02-EnterpriseStock/backend/src/main/java/com/enterprisestock/erp/model/dto/InventoryMovementRequest.java) y [InventoryMovementDto.java](file:///D:/Repositorio/OWN-PROYECT/02-EnterpriseStock/backend/src/main/java/com/enterprisestock/erp/model/dto/InventoryMovementDto.java).
+  Ver archivos: [InventoryMovementRequest.java](../backend/src/main/java/com/enterprisestock/erp/model/dto/InventoryMovementRequest.java) y [InventoryMovementDto.java](../backend/src/main/java/com/enterprisestock/erp/model/dto/InventoryMovementDto.java).
 
 ---
 
@@ -161,7 +161,7 @@ La anotación `@Transactional` de Spring inicia automáticamente una transacció
 2. Si se lanza una excepción (como `InsufficientStockException`), ejecuta inmediatamente un `ROLLBACK`.
 
 - **En este proyecto:**
-  Ver archivo: [StockTransferService.java](file:///D:/Repositorio/OWN-PROYECT/02-EnterpriseStock/backend/src/main/java/com/enterprisestock/service/StockTransferService.java#L40-L75). Al transferir stock entre dos sedes, si el incremento en el almacén destino falla, el descuento en el almacén origen se revierte en el mismo instante.
+  Ver archivo: [StockTransferService.java](../backend/src/main/java/com/enterprisestock/service/StockTransferService.java#L40-L75). Al transferir stock entre dos sedes, si el incremento en el almacén destino falla, el descuento en el almacén origen se revierte en el mismo instante.
 
 ---
 
@@ -180,7 +180,7 @@ Desde Oracle 12c, Oracle utiliza una arquitectura multitenant compuesta por:
 **PL/SQL (Procedural Language/Structured Query Language)** es la extensión procedimental de Oracle para SQL. Permite combinar la potencia de las consultas declarativas de SQL con estructuras de control de flujo clásicas: bucles (`LOOP`, `WHILE`), condicionales (`IF-THEN-ELSE`), variables locales, manejo de excepciones (`EXCEPTION WHEN OTHERS`) y cursores.
 
 - **En este proyecto:**
-  Ver archivo: [03_stored_procedures.sql](file:///D:/Repositorio/OWN-PROYECT/02-EnterpriseStock/database/oracle-init/03_stored_procedures.sql)
+  Ver archivo: [03_stored_procedures.sql](../database/oracle-init/03_stored_procedures.sql)
   El procedimiento `SP_PROCESS_INVENTORY_MOVEMENT` contiene la lógica para calcular el costo promedio ponderado y bloquear la fila con `SELECT ... FOR UPDATE` directamente en el motor de base de datos.
 
 ---
@@ -205,7 +205,7 @@ export class DashboardComponent { ... }
 Las **Signals** son el nuevo modelo reactivo de Angular introducido para proporcionar un seguimiento de dependencias granular y síncrono. Una signal es un contenedor reactivo que notifica a la interfaz exactamente qué nodo del DOM debe actualizarse cuando su valor cambia, sin necesidad de recorrer todo el árbol de componentes (reemplazando progresivamente los mecanismos clásicos de Zone.js).
 
 - **En este proyecto:**
-  Ver archivo: [theme.service.ts](file:///D:/Repositorio/OWN-PROYECT/02-EnterpriseStock/frontend/src/app/core/services/theme.service.ts)
+  Ver archivo: [theme.service.ts](../frontend/src/app/core/services/theme.service.ts)
   ```typescript
   export class ThemeService {
     isDarkMode = signal<boolean>(false);
@@ -221,7 +221,7 @@ Las **Signals** son el nuevo modelo reactivo de Angular introducido para proporc
 **RxJS (Reactive Extensions for JavaScript)** es una biblioteca para programar flujos de datos asíncronos mediante **Observables**. En Angular se utiliza principalmente con `HttpClient` para manejar solicitudes de red HTTP, cancelación de peticiones, reintentos y encadenamiento de flujos de datos.
 
 - **En este proyecto:**
-  Ver archivo: [erp.service.ts](file:///D:/Repositorio/OWN-PROYECT/02-EnterpriseStock/frontend/src/app/core/services/erp.service.ts).
+  Ver archivo: [erp.service.ts](../frontend/src/app/core/services/erp.service.ts).
 
 ---
 

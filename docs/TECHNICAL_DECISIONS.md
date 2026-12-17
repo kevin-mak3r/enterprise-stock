@@ -28,7 +28,7 @@ Intentar iniciar Tomcat en el puerto 8080 provocaría la excepción fatal `java.
 2. Asignar un puerto alternativo explícito y no conflictivo para el ERP (`8085`).
 
 #### Decisión
-Se fijó el puerto del servidor backend en **`8085`** mediante la propiedad `SERVER_PORT=8085` en [application.yml](file:///D:/Repositorio/OWN-PROYECT/02-EnterpriseStock/backend/src/main/resources/application.yml) y [docker-compose.yml](file:///D:/Repositorio/OWN-PROYECT/02-EnterpriseStock/docker/docker-compose.yml).
+Se fijó el puerto del servidor backend en **`8085`** mediante la propiedad `SERVER_PORT=8085` en [application.yml](../backend/src/main/resources/application.yml) y [docker-compose.yml](../docker/docker-compose.yml).
 El frontend Angular y el archivo de entornos `environment.ts` fueron configurados para apuntar a `http://localhost:8085/api/v1`.
 
 #### Consecuencias
@@ -52,7 +52,7 @@ En un ERP empresarial donde múltiples cajeros, operadores de almacén o proceso
    - *Desventaja:* Requiere mantener transacciones breves para no saturar el pool de conexiones.
 
 #### Decisión
-Se implementó **Bloqueo Pesimista** en [InventoryBalanceRepository.java](file:///D:/Repositorio/OWN-PROYECT/02-EnterpriseStock/backend/src/main/java/com/enterprisestock/repository/InventoryBalanceRepository.java) complementado con una restricción `CHECK (current_quantity >= 0)` a nivel físico en Oracle.
+Se implementó **Bloqueo Pesimista** en [InventoryBalanceRepository.java](../backend/src/main/java/com/enterprisestock/repository/InventoryBalanceRepository.java) complementado con una restricción `CHECK (current_quantity >= 0)` a nivel físico en Oracle.
 
 #### Consecuencias
 - Es técnicamente imposible registrar stock negativo, incluso ante picos de alta concurrencia.
@@ -72,7 +72,7 @@ El usuario requería practicar Oracle SQL y PL/SQL avanzado pero no tenía Oracl
 3. Contenedor oficial Docker con la imagen `container-registry.oracle.com/database/free:latest`.
 
 #### Decisión
-Se preparó la orquestación en Docker Compose conectada a la Pluggable Database `FREEPDB1` con volumen persistente `oracle_data`. Se documentó el acceso detallado mediante **DBeaver Community** en [DBEAVER_ORACLE_GUIDE.md](file:///D:/Repositorio/OWN-PROYECT/02-EnterpriseStock/docs/DBEAVER_ORACLE_GUIDE.md).
+Se preparó la orquestación en Docker Compose conectada a la Pluggable Database `FREEPDB1` con volumen persistente `oracle_data`. Se documentó el acceso detallado mediante **DBeaver Community** en [DBEAVER_ORACLE_GUIDE.md](../docs/DBEAVER_ORACLE_GUIDE.md).
 
 #### Consecuencias
 - Aislamiento absoluto: no contamina el registro de Windows ni interfiere con otros proyectos.

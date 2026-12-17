@@ -223,7 +223,7 @@ Función determinística que retorna la cantidad neta disponible (`current_quant
 
 ## 6. Archivos de Inicialización y Migraciones
 
-- DDL Completo: [02_schema.sql](file:///D:/Repositorio/OWN-PROYECT/02-EnterpriseStock/database/oracle-init/02_schema.sql)
-- Procedimientos PL/SQL: [03_stored_procedures.sql](file:///D:/Repositorio/OWN-PROYECT/02-EnterpriseStock/database/oracle-init/03_stored_procedures.sql)
-- Datos Iniciales (Seed): [04_seed_data.sql](file:///D:/Repositorio/OWN-PROYECT/02-EnterpriseStock/database/oracle-init/04_seed_data.sql)
-- Migraciones Flyway del Backend: [db/migration/](file:///D:/Repositorio/OWN-PROYECT/02-EnterpriseStock/backend/src/main/resources/db/migration)
+- DDL Completo: [02_schema.sql](../database/oracle-init/02_schema.sql)
+- Procedimientos PL/SQL: [03_stored_procedures.sql](../database/oracle-init/03_stored_procedures.sql)
+- Datos Iniciales (Seed): [04_seed_data.sql](../database/oracle-init/04_seed_data.sql)
+- Migraciones Flyway del Backend: [db/migration/](../backend/src/main/resources/db/migration)

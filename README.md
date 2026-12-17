@@ -4,6 +4,16 @@
 
 ¿Cómo abastecer un almacén sin dejar otro por debajo de su reserva? En la demo, transfiere 12 lectores de Lima a Arequipa. Verifica que los tres almacenes conserven 60 unidades en total y que el Kardex refleje el traslado. El simulador funciona en el navegador con datos ficticios. Recarga la página para empezar de nuevo.
 
+## Recorrido visual
+
+| Antes del traslado · escritorio | Después de enviar 12 unidades · móvil |
+| --- | --- |
+| ![Lima dispone de 40 lectores y Arequipa necesita 12](docs/images/stock.png) | <img src="docs/images/mobile.png" alt="Lima conserva 28 lectores y Arequipa alcanza 20" width="195"> |
+
+[Diagrama de arquitectura y secuencia](docs/ARCHITECTURE.md) · [Licencia MIT](LICENSE)
+
+La licencia MIT cubre el código propio. Las dependencias, Oracle Database y el controlador JDBC conservan sus respectivas licencias. La demo estática funciona sin estos componentes.
+
 ## ERP local
 
 | Capa | Tecnología | Responsabilidad |

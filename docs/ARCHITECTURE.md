@@ -1,55 +1,43 @@
 # Arquitectura del Sistema — EnterpriseStock ERP
 
-## 1. Visión General del Sistema
-
-**EnterpriseStock** es una plataforma ERP modular de gestión integral de inventarios empresariales, diseñada bajo los estándares de la industria para garantizar **alta consistencia transaccional**, **prevención estricta de saldos negativos**, **control de concurrencia pesimista** y **trazabilidad auditable mediante Kardex permanente**.
-
-El sistema desacopla completamente el frontend y el backend mediante una arquitectura cliente-servidor basada en APIs REST protegidas por tokens JWT sin estado (stateless).
+## Dos formas de explorar el inventario
 
 ```mermaid
-flowchart TD
-    subgraph ClientLayer ["Capa de Cliente (SPA)"]
-        UI["Angular 18 Frontend\n(Signals, Material, Dark Mode)"]
-        DBeaver["DBeaver Community\n(Herramienta DBA / SQL Developer)"]
-    end
-
-    subgraph GatewaySecurity ["Seguridad y Enrutamiento"]
-        CORS["CORS Filter\n(Port 4200 / 80)"]
-        JWT["JwtAuthenticationFilter\n(Bearer Token Auth)"]
-    end
-
-    subgraph BackendLayer ["Backend Spring Boot 3.2.5 (Puerto 8085)"]
-        Controllers["REST Controllers\n(@RestController, OpenAPI 3)"]
-        Services["Domain Services\n(@Transactional, Business Logic)"]
-        ValuationEngine["Motor de Valoración\n(Costo Promedio Ponderado)"]
-        LockingEngine["Control de Concurrencia\n(@Lock PESSIMISTIC_WRITE)"]
-        Repos["Spring Data JPA Repositories\n(Hibernate 6.4)"]
-    end
-
-    subgraph DatabaseLayer ["Base de Datos Oracle Free (23c / 23ai)"]
-        PDB["Pluggable Database: FREEPDB1\nSchema: ENTERPRISE_STOCK"]
-        Tables["18 Tablas Relacionales\n(Constraints, Indices, Triggers)"]
-        Procedures["Procedimientos PL/SQL\n(SP_PROCESS_INVENTORY_MOVEMENT, etc.)"]
-        KardexView["Vistas Analíticas\n(VW_KARDEX_REPORT, VW_STOCK_ALERTS)"]
-    end
-
-    UI -->|HTTP JSON / REST| CORS
-    CORS --> JWT
-    JWT --> Controllers
-    Controllers --> Services
-    Services --> ValuationEngine
-    Services --> LockingEngine
-    Services --> Repos
-    Repos -->|JDBC Pool HikariCP / Port 1521| PDB
-    DBeaver -->|Oracle JDBC Thin / Port 1521| PDB
-    PDB --- Tables
-    PDB --- Procedures
-    PDB --- KardexView
+flowchart LR
+  subgraph Publico["Demo pública · datos ficticios"]
+    P[Cloudflare Pages] -->|HTML, CSS y JS| B[Simulador en el navegador]
+    B --> M[Saldo en memoria]
+  end
+  subgraph Local["ERP local"]
+    A[Angular 22] -->|REST y JWT| S[Spring Security]
+    S --> T[Servicios de inventario]
+    T -->|JPA y PL/SQL| O[(Oracle)]
+    F[Flyway] -->|Migraciones| O
+  end
 ```
 
----
+## Traslado en la demo
 
-## 2. Arquitectura del Backend (Spring Boot 3.2.5)
+```mermaid
+sequenceDiagram
+    actor U as Visitante
+    participant D as Simulador
+    participant K as Kardex en memoria
+    U->>D: Solicita transferir de Lima a Arequipa
+    alt Cantidad entera positiva dentro de la reserva disponible
+        D->>D: Descontar en origen y sumar en destino
+        D->>K: Registrar cantidad y saldos
+        D-->>U: Actualizar existencias y objetivo
+    else Cantidad fuera de rango
+        D-->>U: Conservar saldos y registros
+    end
+    U->>D: Reiniciar
+    D->>K: Recuperar el saldo inicial
+```
+
+La demo no abre conexiones a la API. El flujo operativo del ERP se describe a continuación.
+
+## 2. Arquitectura del Backend (Spring Boot 4.2.0)
 
 El backend sigue rigurosamente el patrón arquitectónico **Layered Architecture (Arquitectura por Capas)** con inversión de dependencias:
 
@@ -140,9 +128,9 @@ $$\text{Nuevo Costo Promedio} = \frac{(\text{Stock Actual} \times \text{Costo Pr
 
 ---
 
-## 4. Arquitectura del Frontend (Angular 18)
+## 4. Arquitectura del Frontend (Angular 22)
 
-El cliente web es una Single Page Application (SPA) moderna desarrollada con **Angular 18** utilizando el nuevo paradigma de **Componentes Standalone** (sin módulos `NgModule` obsoletos):
+El cliente web es una Single Page Application (SPA) moderna desarrollada con **Angular 22** utilizando el nuevo paradigma de **Componentes Standalone** (sin módulos `NgModule` obsoletos):
 
 ```
 frontend/src/app/
@@ -157,7 +145,7 @@ frontend/src/app/
 
 ### 4.1. Reactividad con Angular Signals
 Para la gestión del estado de la interfaz se utilizan **Angular Signals**:
-- `ThemeService`: Controla el estado reactivo del tema oscuro/claro (`isDarkMode = signal<boolean>(...)`) persistido en `localStorage`.
+- `ThemeService`: Controla el estado reactivo del tema oscuro/claro (`isDarkMode = signal<boolean>(...)`) persistido en `sessionStorage`.
 - `AuthService`: Expone el usuario actual autenticado y el token JWT mediante signals reactivas (`currentUser = signal<User | null>(...)`).
 - Notificaciones y diálogos en tiempo real con Angular Material SnackBars y Modales.
 
@@ -165,9 +153,9 @@ Para la gestión del estado de la interfaz se utilizan **Angular Signals**:
 
 ## 5. Mapeo de Componentes Clave en el Repositorio
 
-- **Configuración de Seguridad y JWT:** [SecurityConfig.java](file:///D:/Repositorio/OWN-PROYECT/02-EnterpriseStock/backend/src/main/java/com/enterprisestock/config/SecurityConfig.java)
-- **Bloqueo Pesimista en Inventario:** [InventoryBalanceRepository.java](file:///D:/Repositorio/OWN-PROYECT/02-EnterpriseStock/backend/src/main/java/com/enterprisestock/repository/InventoryBalanceRepository.java)
-- **Núcleo de Movimientos y Costo Promedio:** [InventoryMovementService.java](file:///D:/Repositorio/OWN-PROYECT/02-EnterpriseStock/backend/src/main/java/com/enterprisestock/service/InventoryMovementService.java)
-- **Transferencias Atómicas Inter-Almacenes:** [StockTransferService.java](file:///D:/Repositorio/OWN-PROYECT/02-EnterpriseStock/backend/src/main/java/com/enterprisestock/service/StockTransferService.java)
-- **Esquema Relacional DDL de Oracle:** [02_schema.sql](file:///D:/Repositorio/OWN-PROYECT/02-EnterpriseStock/database/oracle-init/02_schema.sql)
-- **Procedimientos Almacenados PL/SQL:** [03_stored_procedures.sql](file:///D:/Repositorio/OWN-PROYECT/02-EnterpriseStock/database/oracle-init/03_stored_procedures.sql)
+- **Configuración de Seguridad y JWT:** [SecurityConfig.java](../backend/src/main/java/com/enterprisestock/config/SecurityConfig.java)
+- **Bloqueo Pesimista en Inventario:** [InventoryBalanceRepository.java](../backend/src/main/java/com/enterprisestock/repository/InventoryBalanceRepository.java)
+- **Núcleo de Movimientos y Costo Promedio:** [InventoryMovementService.java](../backend/src/main/java/com/enterprisestock/service/InventoryMovementService.java)
+- **Transferencias Atómicas Inter-Almacenes:** [StockTransferService.java](../backend/src/main/java/com/enterprisestock/service/StockTransferService.java)
+- **Esquema Relacional DDL de Oracle:** [02_schema.sql](../database/oracle-init/02_schema.sql)
+- **Procedimientos Almacenados PL/SQL:** [03_stored_procedures.sql](../database/oracle-init/03_stored_procedures.sql)
