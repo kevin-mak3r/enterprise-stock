@@ -167,3 +167,74 @@ body {
     opacity: 0.9;
   }
 }
+
+/* Interfaz compartida */
+body {
+  --accent:#00695e; --color-primary:#00695e; --text-muted:#526579;
+  --bg-app:#f3f6fa; --text-main:#15283c; --border-color:#dbe3ea;
+  --ink-red:#ae2142; --ink-green:#006448; --ink-gold:#844600; --ink-blue:#15579c;
+  --control-line:#8596a8;
+  font-variant-numeric:tabular-nums;
+}
+body.dark-theme {
+  color-scheme:dark;--accent:#67e8ce;--control-line:#8297ac;
+  --ink-red:#ff9eb2;--ink-green:#80efd0;--ink-gold:#ffd68c;--ink-blue:#a3d4ff;
+}
+body, button,input,select,textarea {font-family:var(--font-family)}
+body :focus-visible {outline:3px solid var(--accent)!important;outline-offset:3px}
+aside :focus-visible,.login-wrapper :focus-visible {outline-color:#66dcca!important}
+body .login-card :focus-visible{outline-color:#047269!important}
+body .badge {letter-spacing:.015em;font-size:12px}
+body .badge.badge-success,body .text-success,body .text-green{color:var(--ink-green)!important}
+body .badge.badge-warning,body .text-warning,body .text-amber{color:var(--ink-gold)!important}
+body .badge.badge-danger,body .text-danger,body .text-red{color:var(--ink-red)!important}
+body .badge.badge-info,body .text-blue,body .sku-badge{color:var(--ink-blue)!important}
+body .badge.badge-neutral{color:var(--text-main)}
+body .page-header {display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:20px}
+body main .page-header h1{font-size:26px;letter-spacing:-.7px;line-height:1.2}
+body .erp-card{border-radius:15px;box-shadow:0 2px 6px #132f4805;min-width:0}
+body .table-responsive{max-width:100%;overflow:auto;overscroll-behavior-inline:contain}
+body .table-responsive table{font-size:14px;width:100%;min-width:620px;border-collapse:separate;border-spacing:0}
+body .table-responsive table th{color:var(--text-muted);font-size:12px;letter-spacing:.02em;white-space:nowrap;text-transform:none;background:var(--table-hover);padding:13px 14px}
+body .table-responsive table td{padding:14px;line-height:1.45;vertical-align:middle}
+body .table-responsive tr:hover td{background:var(--table-hover)}
+body :is(button,a).btn-primary,body .login-card .submit-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;font-size:14px;background:#00695e!important;color:#fff;border-radius:10px;text-decoration:none}
+body :is(button,a).btn-primary:not(:disabled):hover,body .login-card .submit-btn:not(:disabled):hover{background:#00554f!important}
+body .btn-primary mat-icon{color:inherit}
+body button:disabled{cursor:not-allowed}
+body :is(.btn-cancel,.close-btn,.btn-refresh,.btn-remove,.btn-action){min-height:42px;min-width:42px}
+body :is(input,select,textarea):not([type=checkbox]){max-width:100%;min-width:0;min-height:44px;border-color:var(--control-line)!important;border-radius:9px;color:var(--text-main);background:var(--bg-card)}
+body :is(input,textarea)::placeholder{color:var(--text-muted);opacity:1}
+body :is(input,select,textarea).ng-invalid.ng-touched{border:2px solid var(--ink-red)!important}
+body dialog.modal-backdrop{margin:0;border:0;color:var(--text-main);padding:12px;max-width:100vw;max-height:100dvh;height:100dvh;background:transparent}
+dialog.modal-backdrop::backdrop{background:#0a1d32aa;backdrop-filter:blur(3px)}
+body dialog.modal-backdrop:not([open]){display:none}
+body dialog .modal-dialog{max-height:93dvh;overflow:auto;overscroll-behavior:contain}
+body dialog .modal-footer{display:flex;gap:10px;flex-wrap:wrap}
+body .login-wrapper{background:radial-gradient(ellipse at 20% 0%,#174a50,transparent 60%),#102439}
+body .brand-header .brand-badge{background:#62e1be;color:#0e3842}
+body .login-wrapper .login-card{background:white;color:#162c3f;color-scheme:light;--text-muted:#475c70;--text-main:#15283c;--bg-card:white}
+body .login-wrapper .login-card .demo-title{color:#455b70}
+body .login-wrapper .login-card .demo-btn mat-icon{color:#00695e}
+body .login-card .demo-btn:hover{background:#dcf6ef}
+body .login-card .submit-btn:disabled{opacity:1;background:#526477!important}
+@media(max-width:1100px){
+  body main .content-grid,body main .warehouses-grid{grid-template-columns:minmax(0,1fr)}
+  body main .filter-card{flex-wrap:wrap;gap:12px}
+}
+@media(max-width:720px){
+  body main .page-header{flex-direction:column;align-items:stretch}
+  body main .page-header h1{font-size:22px}
+  body .filter-card,body .form-row,body .item-row,body .receive-row,body .items-header{flex-direction:column!important;align-items:stretch!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+  body :is(.filter-group,.filter-ctrl,.filter-select,.filter-input,.form-field,.input-ctrl,.qty-field){min-width:0!important;width:100%!important;max-width:100%!important}
+  body :is(.form-field,.filter-group){flex:auto!important}
+  body .erp-card,body dialog .modal-body,body dialog .modal-header,body dialog .modal-footer{padding:15px!important}
+  body .table-responsive table td{padding:12px 10px}
+  body .table-responsive{scrollbar-width:thin}
+  body .table-card:has(.table-responsive)::before{content:'Desliza la tabla para ver más columnas →';display:block;font-size:12px;color:var(--text-muted);margin-bottom:12px}
+  body :is(input,select,textarea){font-size:16px!important}
+  body .login-wrapper .login-card{padding:20px}
+  body .modal-footer button{flex:auto}
+  body .form-card,body .table-card,body .filter-card{min-width:0!important;max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}

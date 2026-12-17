@@ -1,3 +1,4 @@
+import { ChangeDetectionStrategy } from '@angular/core';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
@@ -8,6 +9,7 @@ import { ErpService } from '../../core/services/erp.service';
 import { StockAlert } from '../../core/models/models';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-alerts',
   standalone: true,
   imports: [CommonModule, RouterModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule],
@@ -16,7 +18,7 @@ import { StockAlert } from '../../core/models/models';
       <!-- HEADER -->
       <div class="page-header">
         <div>
-          <h1>Monitor de Alertas de Stock</h1>
+          <h1>Alertas de stock</h1>
           <p>Detección automática de quiebres de inventario y sugerencias de reabastecimiento</p>
         </div>
       </div>
@@ -41,25 +43,25 @@ import { StockAlert } from '../../core/models/models';
 
       <!-- TABLA DE ALERTAS -->
       <div class="erp-card table-card">
-        <div class="loading-state" *ngIf="isLoading">
-          <mat-spinner diameter="35"></mat-spinner>
+        <div class="loading-state" role="status" *ngIf="isLoading">
+          <mat-spinner aria-label="Procesando" diameter="35"></mat-spinner>
           <span>Calculando niveles de stock de seguridad...</span>
         </div>
 
-        <div class="table-responsive" *ngIf="!isLoading">
+        <div class="table-responsive" role="region" aria-label="Resultados, desplazamiento horizontal" tabindex="0" *ngIf="!isLoading">
           <table>
             <thead>
               <tr>
-                <th>Estado</th>
-                <th>SKU</th>
-                <th>Producto</th>
-                <th>Categoría</th>
-                <th>Almacén</th>
-                <th>Stock Disponible</th>
-                <th>Mínimo Requerido</th>
-                <th>Máximo Permitido</th>
-                <th>Reposición Sugerida</th>
-                <th>Acción</th>
+                <th scope="col">Estado</th>
+                <th scope="col">SKU</th>
+                <th scope="col">Producto</th>
+                <th scope="col">Categoría</th>
+                <th scope="col">Almacén</th>
+                <th scope="col">Stock Disponible</th>
+                <th scope="col">Mínimo Requerido</th>
+                <th scope="col">Máximo Permitido</th>
+                <th scope="col">Reposición Sugerida</th>
+                <th scope="col">Acción</th>
               </tr>
             </thead>
             <tbody>

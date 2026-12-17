@@ -1,435 +1,112 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
-import { MatButtonModule } from '@angular/material/button';
-import { MatTableModule } from '@angular/material/table';
-import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { ErpService } from '../../core/services/erp.service';
-import { DashboardSummary } from '../../core/models/models';
+import { DashboardSummary, StockAlert } from '../../core/models/models';
+
+export function dailyActivity(rows: DashboardSummary['recentMovements']) {
+  const counts = new Map<string,number>();
+  for(const row of rows) {
+    const date = row.createdAt?.slice(0,10);
+    if(date) counts.set(date, (counts.get(date) ?? 0) + 1);
+  }
+  const peak = Math.max(1,...counts.values());
+  return [...counts].sort(([a],[b])=>a.localeCompare(b)).map(([day,count])=>({day,count,width:100*count/peak}));
+}
+
+export function groupAlerts(alerts: StockAlert[]) {
+  const sites = new Map<number,{name:string, low:number, empty:number}>();
+  for(const a of alerts){
+    const row=sites.get(a.warehouseId) ?? {name:a.warehouseName,low:0,empty:0};
+    if(a.alertStatus==='CRITICAL_OUT_OF_STOCK') row.empty++; else row.low++;
+    sites.set(a.warehouseId,row);
+  }
+  return [...sites.values()].sort((a,b)=>b.empty+b.low-a.empty-a.low);
+}
 
 @Component({
-  selector: 'app-dashboard',
-  standalone: true,
-  imports: [CommonModule, RouterModule, MatIconModule, MatButtonModule, MatTableModule, MatProgressSpinnerModule],
-  template: `
-    <div class="dashboard-page">
-      <!-- HEADER DASHBOARD -->
-      <div class="dashboard-header">
-        <div>
-          <h1>Panel de Control de Inventarios</h1>
-          <p>Visión general en tiempo real sobre Oracle Database (FREEPDB1)</p>
-        </div>
-        <div class="header-actions">
-          <a routerLink="/movements" class="btn-primary">
-            <mat-icon>add_shopping_cart</mat-icon>
-            <span>Nuevo Movimiento</span>
-          </a>
-          <a routerLink="/purchases" class="btn-secondary">
-            <mat-icon>shopping_bag</mat-icon>
-            <span>Nueva Compra</span>
-          </a>
-        </div>
-      </div>
-
-      <!-- SPINNER CARGANDO -->
-      <div class="loading-state" *ngIf="isLoading">
-        <mat-spinner diameter="40"></mat-spinner>
-        <span>Sincronizando métricas con Oracle Database...</span>
-      </div>
-
-      <div *ngIf="!isLoading && summary">
-        <!-- GRID DE TARJETAS KPI -->
-        <div class="kpi-grid">
-          <div class="kpi-card">
-            <div class="kpi-icon icon-blue">
-              <mat-icon>inventory_2</mat-icon>
-            </div>
-            <div class="kpi-data">
-              <span class="kpi-label">Productos en Catálogo</span>
-              <span class="kpi-value">{{ summary.totalProducts }}</span>
-              <span class="kpi-hint">SKUs registrados</span>
-            </div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-icon icon-green">
-              <mat-icon>paid</mat-icon>
-            </div>
-            <div class="kpi-data">
-              <span class="kpi-label">Valorización Total</span>
-              <span class="kpi-value">S/ {{ summary.totalInventoryValue | number:'1.2-2' }}</span>
-              <span class="kpi-hint">Costo promedio ponderado</span>
-            </div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-icon icon-amber">
-              <mat-icon>warning</mat-icon>
-            </div>
-            <div class="kpi-data">
-              <span class="kpi-label">Alertas de Stock</span>
-              <span class="kpi-value text-amber">{{ summary.lowStockAlertsCount }}</span>
-              <span class="kpi-hint">Menor al stock mínimo</span>
-            </div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-icon icon-purple">
-              <mat-icon>warehouse</mat-icon>
-            </div>
-            <div class="kpi-data">
-              <span class="kpi-label">Almacenes Operativos</span>
-              <span class="kpi-value">{{ summary.totalWarehouses }}</span>
-              <span class="kpi-hint">Sedes activas</span>
-            </div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-icon icon-cyan">
-              <mat-icon>pending_actions</mat-icon>
-            </div>
-            <div class="kpi-data">
-              <span class="kpi-label">Compras Pendientes</span>
-              <span class="kpi-value">{{ summary.pendingPurchaseOrders }}</span>
-              <span class="kpi-hint">Por recibir / autorizar</span>
-            </div>
-          </div>
-
-          <div class="kpi-card">
-            <div class="kpi-icon icon-indigo">
-              <mat-icon>history</mat-icon>
-            </div>
-            <div class="kpi-data">
-              <span class="kpi-label">Movimientos Hoy</span>
-              <span class="kpi-value">{{ summary.movementsTodayCount }}</span>
-              <span class="kpi-hint">Operaciones en Kardex</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- SECCIÓN TABLAS: ALERTAS Y MOVIMIENTOS RECIENTES -->
-        <div class="dashboard-tables-grid">
-          <!-- TABLA: ALERTAS CRÍTICAS DE STOCK -->
-          <div class="erp-card table-panel">
-            <div class="panel-header">
-              <div class="panel-title">
-                <mat-icon class="text-amber">notification_important</mat-icon>
-                <h3>Alertas de Stock Crítico</h3>
-              </div>
-              <a routerLink="/alerts" class="link-more">Ver todas</a>
-            </div>
-
-            <div class="table-responsive" *ngIf="summary.topAlerts.length > 0; else noAlerts">
-              <table>
-                <thead>
-                  <tr>
-                    <th>SKU</th>
-                    <th>Producto</th>
-                    <th>Almacén</th>
-                    <th>Disponible</th>
-                    <th>Mínimo</th>
-                    <th>Estado</th>
-                    <th>Sugerido</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr *ngFor="let alert of summary.topAlerts">
-                    <td><strong>{{ alert.productSku }}</strong></td>
-                    <td>{{ alert.productName }}</td>
-                    <td>{{ alert.warehouseName }}</td>
-                    <td><span class="text-danger font-bold">{{ alert.availableQuantity | number:'1.2-2' }}</span></td>
-                    <td>{{ alert.minStockLevel | number:'1.2-2' }}</td>
-                    <td>
-                      <span class="badge" [ngClass]="alert.alertStatus === 'CRITICAL_OUT_OF_STOCK' ? 'badge-danger' : 'badge-warning'">
-                        {{ alert.alertStatus === 'CRITICAL_OUT_OF_STOCK' ? 'AGOTADO' : 'BAJO' }}
-                      </span>
-                    </td>
-                    <td><span class="badge badge-info">+{{ alert.recommendedReorderQty }}</span></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <ng-template #noAlerts>
-              <div class="empty-state">
-                <mat-icon class="text-green">check_circle</mat-icon>
-                <p>Todos los productos cuentan con niveles de stock saludables.</p>
-              </div>
-            </ng-template>
-          </div>
-
-          <!-- TABLA: ÚLTIMOS MOVIMIENTOS KARDEX -->
-          <div class="erp-card table-panel">
-            <div class="panel-header">
-              <div class="panel-title">
-                <mat-icon class="text-blue">receipt_long</mat-icon>
-                <h3>Últimos Movimientos de Kardex</h3>
-              </div>
-              <a routerLink="/kardex" class="link-more">Ver Kardex completo</a>
-            </div>
-
-            <div class="table-responsive" *ngIf="summary.recentMovements.length > 0; else noMovs">
-              <table>
-                <thead>
-                  <tr>
-                    <th>Correlativo</th>
-                    <th>Tipo</th>
-                    <th>Producto</th>
-                    <th>Almacén</th>
-                    <th>Cantidad</th>
-                    <th>Nuevo Saldo</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr *ngFor="let m of summary.recentMovements">
-                    <td><span class="mono-text">{{ m.movementNumber }}</span></td>
-                    <td>
-                      <span class="badge" [ngClass]="getMovementClass(m.movementType)">
-                        {{ getMovementLabel(m.movementType) }}
-                      </span>
-                    </td>
-                    <td>{{ m.productName }}</td>
-                    <td>{{ m.warehouseName }}</td>
-                    <td><strong>{{ m.quantity | number:'1.2-2' }}</strong></td>
-                    <td>{{ m.newBalance | number:'1.2-2' }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <ng-template #noMovs>
-              <div class="empty-state">
-                <mat-icon>info</mat-icon>
-                <p>No hay movimientos registrados recientemente.</p>
-              </div>
-            </ng-template>
-          </div>
-        </div>
-      </div>
+ selector:'app-dashboard', standalone:true, imports:[CommonModule,RouterModule,MatIconModule],
+ changeDetection: ChangeDetectionStrategy.Eager,
+ template: `
+ <div class="heading">
+   <div><h1>Resumen de inventario</h1><p>Existencias, reposición y actividad de tus almacenes</p></div>
+   <a routerLink="/movements" class="btn-primary"><mat-icon>add</mat-icon>Nuevo movimiento</a>
+ </div>
+ @if(failed){<p role="alert">No se pudo cargar el resumen. <button (click)="load()">Reintentar</button></p>}
+ @else if(!summary){<p role="status">Cargando inventario…</p>}
+ @else {
+   <div class="metrics">
+    <a routerLink="/kardex" class="metric value"><span>Valor del inventario</span><strong>S/ {{summary.totalInventoryValue|number:'1.2-2'}}</strong><small>Costo promedio ponderado</small></a>
+    <a routerLink="/products" class="metric"><span>Productos</span><strong>{{summary.totalProducts}}</strong><small>{{summary.totalWarehouses}} almacenes activos</small><mat-icon>inventory_2</mat-icon></a>
+    <a routerLink="/purchases" class="metric"><span>Compras pendientes</span><strong>{{summary.pendingPurchaseOrders}}</strong><small>Ver órdenes</small><mat-icon>shopping_cart</mat-icon></a>
+    <a routerLink="/movements" class="metric"><span>Movimientos hoy</span><strong>{{summary.movementsTodayCount}}</strong><small>Ver movimientos</small><mat-icon>swap_vert</mat-icon></a>
+   </div>
+   @if(chartError){<p role="alert">No se pudieron cargar las alertas. <button (click)="load()">Reintentar</button></p>}
+   @else if(!rows){<p role="status">Cargando alertas…</p>}
+   @else if(total){
+    <div class="charts">
+      <section><h2>Alertas de stock</h2>
+        <div class="split"><div class="ring" [style.--ratio]="empty*100/total+'%'" aria-hidden="true"><strong>{{total}}<small>Alertas</small></strong></div>
+        <div class="legend"><p><i></i>Sin stock <b>{{empty}}</b></p><p><i class="low"></i>Stock bajo <b>{{total-empty}}</b></p>
+          <a routerLink="/alerts">Ver alertas →</a></div></div>
+      </section>
+      <section><h2>Alertas por almacén</h2>
+       @for(row of rows; track row){
+        <div class="line"><span>{{row.name}}</span><b>{{row.empty+row.low}}</b></div>
+        <div class="track" aria-hidden="true"><i [style.width.%]="row.empty*100/max"></i><i class="low" [style.width.%]="row.low*100/max"></i></div>
+        <small>{{row.empty}} sin stock · {{row.low}} con stock bajo</small>
+       }
+      </section>
     </div>
-  `,
-  styles: [`
-    .dashboard-page {
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-    }
-
-    .dashboard-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
-
-      h1 {
-        font-size: 1.5rem;
-        font-weight: 700;
-        margin-bottom: 4px;
+   } @else {<section>Sin alertas de reposición.</section>}
+   @if(activity.length){
+    <section class="recent">
+      <h2>Actividad por fecha</h2>
+      <small>Operaciones de la lista reciente, agrupadas por fecha de registro</small>
+      @for(item of activity; track item.day){
+        <div class="line"><span>{{item.day | date:'dd/MM/yyyy'}}</span><b>{{item.count}}</b></div>
+        <div class="track" aria-hidden="true"><i style="background:#0b897c" [style.width.%]="item.width"></i></div>
       }
-      p {
-        font-size: 0.85rem;
-        color: var(--text-muted);
-      }
-
-      .header-actions {
-        display: flex;
-        gap: 12px;
-      }
-
-      .btn-secondary {
-        background: var(--bg-card);
-        color: var(--text-main);
-        border: 1px solid var(--border-color);
-        padding: 10px 18px;
-        border-radius: 8px;
-        font-weight: 600;
-        text-decoration: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 0.875rem;
-
-        &:hover {
-          background: var(--table-hover);
-        }
-      }
-    }
-
-    .loading-state {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      padding: 60px;
-      color: var(--text-muted);
-    }
-
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 18px;
-    }
-
-    .kpi-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 20px;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      box-shadow: var(--shadow-sm);
-
-      .kpi-icon {
-        width: 48px;
-        height: 48px;
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        mat-icon {
-          font-size: 24px;
-          width: 24px;
-          height: 24px;
-        }
-
-        &.icon-blue { background: rgba(37, 99, 235, 0.12); color: #2563eb; }
-        &.icon-green { background: rgba(16, 185, 129, 0.12); color: #10b981; }
-        &.icon-amber { background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
-        &.icon-purple { background: rgba(147, 51, 234, 0.12); color: #9333ea; }
-        &.icon-cyan { background: rgba(6, 182, 212, 0.12); color: #06b6d4; }
-        &.icon-indigo { background: rgba(79, 70, 229, 0.12); color: #4f46e5; }
-      }
-
-      .kpi-data {
-        display: flex;
-        flex-direction: column;
-
-        .kpi-label {
-          font-size: 0.75rem;
-          color: var(--text-muted);
-          font-weight: 500;
-        }
-
-        .kpi-value {
-          font-size: 1.45rem;
-          font-weight: 700;
-          color: var(--text-main);
-          margin: 2px 0;
-        }
-
-        .kpi-hint {
-          font-size: 0.7rem;
-          color: var(--text-muted);
-        }
-      }
-    }
-
-    .dashboard-tables-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 24px;
-
-      @media (min-width: 1024px) {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
-
-    .table-panel {
-      padding: 20px;
-
-      .panel-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 16px;
-
-        .panel-title {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-
-          h3 {
-            font-size: 1.05rem;
-            font-weight: 600;
-          }
-        }
-
-        .link-more {
-          font-size: 0.8rem;
-          color: var(--color-primary);
-          text-decoration: none;
-          font-weight: 600;
-
-          &:hover {
-            text-decoration: underline;
-          }
-        }
-      }
-    }
-
-    .empty-state {
-      text-align: center;
-      padding: 30px;
-      color: var(--text-muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .mono-text {
-      font-family: monospace;
-      font-size: 0.8rem;
-    }
-
-    .font-bold { font-weight: 700; }
-    .text-danger { color: #ef4444; }
-    .text-green { color: #10b981; }
-    .text-amber { color: #f59e0b; }
-    .text-blue { color: #2563eb; }
-  `]
+    </section>
+   }
+   <section class="recent">
+    <div class="heading"><h2>Últimos movimientos</h2><a routerLink="/kardex">Ver Kardex →</a></div>
+    @if(summary.recentMovements.length){
+      <div class="table-responsive" role="region" aria-label="Últimos movimientos" tabindex="0">
+       <table><thead><tr><th>Producto</th><th>Operación</th><th>Almacén</th><th>Cantidad</th><th>Saldo</th></tr></thead>
+       <tbody>@for(m of summary.recentMovements; track m.movementNumber){
+        <tr><td><strong>{{m.productName}}</strong><small>{{m.movementNumber}}</small></td>
+        <td><span class="badge" [class.badge-success]="incoming(m.movementType)" [class.badge-warning]="!incoming(m.movementType)">{{labels[m.movementType] || m.movementType}}</span></td>
+        <td>{{m.warehouseName}}</td><td>{{incoming(m.movementType)?'+':'−'}}{{m.quantity|number:'1.0-4'}}</td><td>{{m.newBalance|number:'1.0-4'}}</td></tr>
+       }</tbody></table></div>
+    } @else {<p>Aún no hay movimientos.</p>}
+   </section>
+ }
+ `,
+ styleUrl:'./overview.scss'
 })
 export class DashboardComponent implements OnInit {
-  private erpService = inject(ErpService);
-
-  summary: DashboardSummary | null = null;
-  isLoading = true;
-
-  ngOnInit(): void {
-    this.loadData();
-  }
-
-  loadData(): void {
-    this.isLoading = true;
-    this.erpService.getDashboardSummary().subscribe({
-      next: (res) => {
-        this.summary = res.data;
-        this.isLoading = false;
-      },
-      error: () => {
-        this.isLoading = false;
-      }
-    });
-  }
-
-  getMovementClass(type: string): string {
-    if (type.startsWith('IN_') || type === 'TRANSFER_IN') return 'badge-success';
-    if (type.startsWith('OUT_') || type === 'TRANSFER_OUT') return 'badge-danger';
-    return 'badge-warning';
-  }
-
-  getMovementLabel(type: string): string {
-    switch (type) {
-      case 'IN_PURCHASE': return 'COMPRA';
-      case 'OUT_SALE': return 'VENTA';
-      case 'TRANSFER_IN': return 'TRANSF. ENTRADA';
-      case 'TRANSFER_OUT': return 'TRANSF. SALIDA';
-      case 'ADJUST_IN': return 'AJUSTE (+)';
-      case 'ADJUST_OUT': return 'AJUSTE (-)';
-      default: return type;
-    }
-  }
+ private erp=inject(ErpService);
+ summary?:DashboardSummary;
+ activity:ReturnType<typeof dailyActivity>=[];
+ failed=false;
+ chartError=false;
+ rows?:ReturnType<typeof groupAlerts>;
+ total=0;
+ empty=0;
+ max=1;
+ labels:Record<string,string>={IN_PURCHASE:'Compra',OUT_SALE:'Venta',TRANSFER_IN:'Traslado recibido',TRANSFER_OUT:'Traslado enviado',ADJUST_IN:'Ajuste positivo',ADJUST_OUT:'Ajuste negativo'};
+ incoming(type:string){return ['IN_PURCHASE','TRANSFER_IN','ADJUST_IN'].includes(type);}
+ ngOnInit(){this.load();}
+ load(){
+   this.failed=this.chartError=false;
+   this.erp.getDashboardSummary().subscribe({next:r=>{this.summary=r.data;this.activity=dailyActivity(r.data.recentMovements)},error:()=>this.failed=true});
+   this.erp.getStockAlerts().subscribe({next:r=>{
+     this.rows=groupAlerts(r.data);
+     this.total=r.data.length;
+     this.empty=this.rows.reduce((n,row)=>n+row.empty,0);
+     this.max=Math.max(1,...this.rows.map(row=>row.low+row.empty));
+   },error:()=>this.chartError=true});
+ }
 }

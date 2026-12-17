@@ -1,3 +1,4 @@
+import { ChangeDetectionStrategy } from '@angular/core';
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -13,6 +14,7 @@ import { NotificationService } from '../../core/services/notification.service';
 import { ThemeService } from '../../core/services/theme.service';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-login',
   standalone: true,
   imports: [
@@ -26,23 +28,20 @@ import { ThemeService } from '../../core/services/theme.service';
     MatProgressSpinnerModule
   ],
   template: `
-    <div class="login-wrapper">
+    <div role="main" class="login-wrapper">
       <div class="login-box">
         <div class="brand-header">
           <div class="brand-badge">
             <mat-icon>inventory_2</mat-icon>
           </div>
           <h1>EnterpriseStock</h1>
-          <p>ERP Modular de Gestión de Inventarios & Logística</p>
-          <div class="db-indicator">
-            <span class="dot"></span>
-            <span>Oracle Database Free Engine</span>
-          </div>
+          <p>Inventario, compras y logística</p>
+
         </div>
 
         <div class="login-card">
-          <h2>Iniciar Sesión</h2>
-          <p class="subtitle">Ingrese sus credenciales corporativas</p>
+          <h2>Acceso al sistema</h2>
+          <p class="subtitle">Usa tu cuenta para acceder al inventario</p>
 
           <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
             <div class="form-group">
@@ -62,12 +61,13 @@ import { ThemeService } from '../../core/services/theme.service';
             </div>
 
             <button type="submit" class="submit-btn" [disabled]="loginForm.invalid || isLoading">
-              <mat-spinner diameter="20" *ngIf="isLoading"></mat-spinner>
-              <span *ngIf="!isLoading">Acceder al Sistema ERP</span>
+              <mat-spinner aria-label="Procesando" diameter="20" *ngIf="isLoading"></mat-spinner>
+              <span *ngIf="!isLoading">Iniciar sesión</span>
             </button>
           </form>
 
           <!-- Acceso Rápido para Pruebas y Demostración -->
+          <a href="/assets/demo/index.html" style="display:block;text-align:center;padding:14px;color:inherit;font-weight:700">Explorar demo sin contraseña →</a>
           <div class="demo-box">
             <span class="demo-title">Elige un perfil de prueba e introduce su contraseña</span>
             <div class="demo-buttons">
@@ -312,7 +312,7 @@ export class LoginComponent {
     this.authService.login(this.loginForm.value).subscribe({
       next: (res) => {
         this.isLoading = false;
-        this.notify.success(`¡Bienvenido a EnterpriseStock, ${res.data.fullName}!`);
+
         this.router.navigate(['/dashboard']);
       },
       error: (err) => {

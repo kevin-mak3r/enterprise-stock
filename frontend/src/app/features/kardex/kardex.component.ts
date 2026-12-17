@@ -1,3 +1,4 @@
+import { ChangeDetectionStrategy } from '@angular/core';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
@@ -8,6 +9,7 @@ import { ErpService } from '../../core/services/erp.service';
 import { KardexReportItem, Product, Warehouse } from '../../core/models/models';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-kardex',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule],
@@ -16,7 +18,7 @@ import { KardexReportItem, Product, Warehouse } from '../../core/models/models';
       <!-- HEADER -->
       <div class="page-header">
         <div>
-          <h1>Reporte Kardex Valorizado</h1>
+          <h1>Kardex valorizado</h1>
           <p>Auditoría histórica de movimientos cronológicos de inventario y saldos calculados</p>
         </div>
       </div>
@@ -25,7 +27,7 @@ import { KardexReportItem, Product, Warehouse } from '../../core/models/models';
       <div class="erp-card filter-card" [formGroup]="filterForm">
         <div class="filter-group">
           <mat-icon>warehouse</mat-icon>
-          <select formControlName="warehouseId" class="filter-ctrl">
+          <select aria-label="Almacén" formControlName="warehouseId" class="filter-ctrl">
             <option [ngValue]="null">Todos los Almacenes</option>
             <option *ngFor="let w of warehouses" [ngValue]="w.warehouseId">{{ w.name }}</option>
           </select>
@@ -33,7 +35,7 @@ import { KardexReportItem, Product, Warehouse } from '../../core/models/models';
 
         <div class="filter-group">
           <mat-icon>inventory_2</mat-icon>
-          <select formControlName="productId" class="filter-ctrl">
+          <select aria-label="Producto" formControlName="productId" class="filter-ctrl">
             <option [ngValue]="null">Todos los Productos</option>
             <option *ngFor="let p of products" [ngValue]="p.productId">[{{ p.sku }}] {{ p.name }}</option>
           </select>
@@ -41,7 +43,7 @@ import { KardexReportItem, Product, Warehouse } from '../../core/models/models';
 
         <div class="filter-group">
           <mat-icon>filter_list</mat-icon>
-          <select formControlName="movementType" class="filter-ctrl">
+          <select aria-label="Tipo de movimiento" formControlName="movementType" class="filter-ctrl">
             <option value="">Todos los Tipos</option>
             <option value="IN_PURCHASE">Compras (Entradas)</option>
             <option value="OUT_SALE">Ventas (Salidas)</option>
@@ -60,27 +62,27 @@ import { KardexReportItem, Product, Warehouse } from '../../core/models/models';
 
       <!-- TABLA KARDEX -->
       <div class="erp-card table-card">
-        <div class="loading-state" *ngIf="isLoading">
-          <mat-spinner diameter="35"></mat-spinner>
+        <div class="loading-state" role="status" *ngIf="isLoading">
+          <mat-spinner aria-label="Procesando" diameter="35"></mat-spinner>
           <span>Consultando registros de Kardex en Oracle...</span>
         </div>
 
-        <div class="table-responsive" *ngIf="!isLoading">
+        <div class="table-responsive" role="region" aria-label="Resultados, desplazamiento horizontal" tabindex="0" *ngIf="!isLoading">
           <table>
             <thead>
               <tr>
-                <th>Fecha / Hora</th>
-                <th>N° Movimiento</th>
-                <th>SKU</th>
-                <th>Producto</th>
-                <th>Almacén</th>
-                <th>Operación</th>
-                <th>Entrada</th>
-                <th>Salida</th>
-                <th>Costo Unit.</th>
-                <th>Saldo Ant.</th>
-                <th>Saldo Nuevo</th>
-                <th>Usuario</th>
+                <th scope="col">Fecha / Hora</th>
+                <th scope="col">N° Movimiento</th>
+                <th scope="col">SKU</th>
+                <th scope="col">Producto</th>
+                <th scope="col">Almacén</th>
+                <th scope="col">Operación</th>
+                <th scope="col">Entrada</th>
+                <th scope="col">Salida</th>
+                <th scope="col">Costo Unit.</th>
+                <th scope="col">Saldo Ant.</th>
+                <th scope="col">Saldo Nuevo</th>
+                <th scope="col">Usuario</th>
               </tr>
             </thead>
             <tbody>

@@ -1,3 +1,6 @@
+import { AuthService } from '../../core/services/auth.service';
+import { ModalDirective } from '../../modal.directive';
+import { ChangeDetectionStrategy } from '@angular/core';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -9,17 +12,18 @@ import { NotificationService } from '../../core/services/notification.service';
 import { Warehouse } from '../../core/models/models';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-warehouses',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule],
+  imports: [ModalDirective, CommonModule, ReactiveFormsModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule],
   template: `
     <div class="warehouses-page">
       <div class="page-header">
         <div>
-          <h1>Gestión de Almacenes y Centros Logísticos</h1>
+          <h1>Almacenes</h1>
           <p>Ubicaciones físicas de resguardo y centros de distribución de mercadería</p>
         </div>
-        <button class="btn-primary" (click)="openCreateModal()">
+        <button *ngIf="canManage" class="btn-primary" (click)="openCreateModal()">
           <mat-icon>add_business</mat-icon>
           <span>Nuevo Almacén</span>
         </button>
@@ -55,52 +59,52 @@ import { Warehouse } from '../../core/models/models';
       </div>
 
       <!-- MODAL CREACIÓN ALMACÉN -->
-      <div class="modal-backdrop" *ngIf="showModal">
+      <dialog appModal class="modal-backdrop" aria-labelledby="form-title" *ngIf="showModal" (cancel)="closeModal()">
         <div class="modal-dialog">
           <div class="modal-header">
-            <h2>Crear Nuevo Almacén</h2>
-            <button class="close-btn" (click)="closeModal()"><mat-icon>close</mat-icon></button>
+            <h2 id="form-title">Crear Nuevo Almacén</h2>
+            <button type="button" aria-label="Cerrar formulario" class="close-btn" (click)="closeModal()"><mat-icon>close</mat-icon></button>
           </div>
 
           <form [formGroup]="whForm" (ngSubmit)="saveWarehouse()">
             <div class="modal-body">
               <div class="form-row">
                 <div class="form-field">
-                  <label>Código Almacén *</label>
-                  <input type="text" formControlName="code" placeholder="Ej: ALM-SUR-04" class="input-ctrl">
+                  <label for="warehouses-1">Código Almacén *</label>
+                  <input id="warehouses-1" type="text" formControlName="code" placeholder="Ej: ALM-SUR-04" class="input-ctrl">
                 </div>
                 <div class="form-field">
-                  <label>Ciudad *</label>
-                  <input type="text" formControlName="city" placeholder="Ej: Cusco" class="input-ctrl">
+                  <label for="warehouses-2">Ciudad *</label>
+                  <input id="warehouses-2" type="text" formControlName="city" placeholder="Ej: Cusco" class="input-ctrl">
                 </div>
               </div>
 
               <div class="form-field">
-                <label>Nombre del Almacén *</label>
-                <input type="text" formControlName="name" placeholder="Ej: Centro de Distribución Sur" class="input-ctrl">
+                <label for="warehouses-3">Nombre del Almacén *</label>
+                <input id="warehouses-3" type="text" formControlName="name" placeholder="Ej: Centro de Distribución Sur" class="input-ctrl">
               </div>
 
               <div class="form-field">
-                <label>Dirección</label>
-                <input type="text" formControlName="address" placeholder="Ej: Av. Industrial 450" class="input-ctrl">
+                <label for="warehouses-4">Dirección</label>
+                <input id="warehouses-4" type="text" formControlName="address" placeholder="Ej: Av. Industrial 450" class="input-ctrl">
               </div>
 
               <div class="form-field">
-                <label>Capacidad Estimada (m³)</label>
-                <input type="number" formControlName="capacity" placeholder="Ej: 30000" class="input-ctrl">
+                <label for="warehouses-5">Capacidad Estimada (m³)</label>
+                <input id="warehouses-5" type="number" formControlName="capacity" placeholder="Ej: 30000" class="input-ctrl">
               </div>
             </div>
 
             <div class="modal-footer">
               <button type="button" class="btn-cancel" (click)="closeModal()">Cancelar</button>
               <button type="submit" class="btn-primary" [disabled]="whForm.invalid || isSaving">
-                <mat-spinner diameter="18" *ngIf="isSaving"></mat-spinner>
+                <mat-spinner aria-label="Procesando" diameter="18" *ngIf="isSaving"></mat-spinner>
                 <span *ngIf="!isSaving">Guardar en Oracle</span>
               </button>
             </div>
           </form>
         </div>
-      </div>
+      </dialog>
     </div>
   `,
   styles: [`
@@ -193,6 +197,8 @@ import { Warehouse } from '../../core/models/models';
   `]
 })
 export class WarehousesComponent implements OnInit {
+  private auth = inject(AuthService);
+  get canManage() { return this.auth.hasRole("ROLE_ADMIN") || this.auth.hasRole("ROLE_MANAGER"); }
   private erpService = inject(ErpService);
   private fb = inject(FormBuilder);
   private notify = inject(NotificationService);

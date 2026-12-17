@@ -1,0 +1,21 @@
+:host{display:block;max-width:1520px;margin:auto}
+.heading,.line,.split,.legend p{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.heading{flex-wrap:wrap;margin-bottom:22px}
+h1,h2,p{margin:0}h1{font-size:26px;font-weight:720;letter-spacing:-.8px}h2{font-size:17px;font-weight:650;letter-spacing:-.35px}
+p,small{color:var(--text-muted)}p{font-size:14px;margin-top:5px}small{display:block;font-size:12px}
+a{font-size:14px;color:var(--accent);font-weight:650;text-decoration:none}
+.metrics,.charts{display:grid;gap:16px;margin-bottom:18px;grid-template-columns:1.25fr repeat(3,1fr)}
+.metric,section{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;padding:21px;min-width:0;box-shadow:0 3px 6px #112d4305}
+.metric{display:grid;position:relative;gap:9px;color:var(--text-main);font-weight:550}.metric:hover{border-color:var(--accent)}
+.metric strong,.ring strong{font-size:clamp(21px,2vw,32px);letter-spacing:-1px;font-weight:730;overflow-wrap:anywhere}
+.metric mat-icon{position:absolute;right:16px;top:46px;color:var(--accent)}
+.value{background:linear-gradient(115deg,#07575d,#116e68);color:white;border:0}.value small{color:#c0f6e7}
+.charts{grid-template-columns:4fr 6fr}.split{margin:28px 0 10px;justify-content:space-around;flex-wrap:wrap}
+.ring{border-radius:50%;background:conic-gradient(#ce4166 var(--ratio),#efad3e 0);width:152px;height:152px;display:grid;place-items:center}
+.ring strong{display:grid;align-content:center;text-align:center;border-radius:50%;width:116px;height:116px;background:var(--bg-card)}.ring small{letter-spacing:0}
+i{background:#ce4166}.low{background:#efad3e}.legend i{width:11px;height:11px;border-radius:4px}.legend p{margin:0 0 16px;color:var(--text-main)}.legend b{margin-left:auto}
+.line{font-size:14px;margin-top:13px}.track{display:flex;background:var(--border-color);border-radius:5px;overflow:hidden;height:9px;margin:5px 0}
+.recent .heading{margin-bottom:16px}td:nth-last-child(-n+2),th:nth-last-child(-n+2){text-align:right}td small{margin-top:4px}
+@media(max-width:1140px){.metrics{grid-template-columns:repeat(2,1fr)}.charts{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.charts{grid-template-columns:1fr}.metrics,.charts{gap:10px}.metric,section{padding:14px}.metric mat-icon{display:none}.metric{font-size:13px}.metric strong{font-size:19px}.value strong{font-size:17px}.ring{width:126px;height:126px}.ring strong{width:94px;height:94px}.heading{margin-bottom:16px}h1{font-size:23px}}
+@media(max-width:370px){.metrics{grid-template-columns:1fr}}

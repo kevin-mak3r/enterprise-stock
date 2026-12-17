@@ -1,3 +1,6 @@
+import { AuthService } from '../../core/services/auth.service';
+import { ModalDirective } from '../../modal.directive';
+import { ChangeDetectionStrategy } from '@angular/core';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormArray, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -9,18 +12,19 @@ import { NotificationService } from '../../core/services/notification.service';
 import { PurchaseOrder, Supplier, Warehouse, Product, OrderStatus } from '../../core/models/models';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-purchases',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule],
+  imports: [ModalDirective, CommonModule, ReactiveFormsModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule],
   template: `
     <div class="purchases-page">
       <!-- HEADER -->
       <div class="page-header">
         <div>
-          <h1>Órdenes de Compra y Recepción de Mercancías</h1>
+          <h1>Órdenes de compra</h1>
           <p>Gestión del abastecimiento, autorización y entrada valorizada a inventario</p>
         </div>
-        <button class="btn-primary" (click)="openCreateModal()">
+        <button *ngIf="canManage" class="btn-primary" (click)="openCreateModal()">
           <mat-icon>add_shopping_cart</mat-icon>
           <span>Nueva Orden de Compra</span>
         </button>
@@ -28,23 +32,23 @@ import { PurchaseOrder, Supplier, Warehouse, Product, OrderStatus } from '../../
 
       <!-- TABLA DE ÓRDENES DE COMPRA -->
       <div class="erp-card table-card">
-        <div class="loading-state" *ngIf="isLoading">
-          <mat-spinner diameter="35"></mat-spinner>
+        <div class="loading-state" role="status" *ngIf="isLoading">
+          <mat-spinner aria-label="Procesando" diameter="35"></mat-spinner>
           <span>Cargando órdenes de compra...</span>
         </div>
 
-        <div class="table-responsive" *ngIf="!isLoading">
+        <div class="table-responsive" role="region" aria-label="Resultados, desplazamiento horizontal" tabindex="0" *ngIf="!isLoading">
           <table>
             <thead>
               <tr>
-                <th>N° Orden</th>
-                <th>Fecha</th>
-                <th>Proveedor</th>
-                <th>Almacén Destino</th>
-                <th>Subtotal</th>
-                <th>Total (Inc. IGV)</th>
-                <th>Estado</th>
-                <th>Acciones</th>
+                <th scope="col">N° Orden</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Proveedor</th>
+                <th scope="col">Almacén Destino</th>
+                <th scope="col">Subtotal</th>
+                <th scope="col">Total (Inc. IGV)</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Acciones</th>
               </tr>
             </thead>
             <tbody>
@@ -62,7 +66,7 @@ import { PurchaseOrder, Supplier, Warehouse, Product, OrderStatus } from '../../
                 </td>
                 <td class="action-cell">
                   <!-- Botón Aprobar si está PENDING -->
-                  <button *ngIf="po.status === 'PENDING'" class="btn-approve" (click)="approvePo(po.poId)">
+                  <button *ngIf="canManage && po.status === 'PENDING'" class="btn-approve" (click)="approvePo(po.poId)">
                     <mat-icon>thumb_up</mat-icon> Aprobar
                   </button>
 
@@ -86,27 +90,27 @@ import { PurchaseOrder, Supplier, Warehouse, Product, OrderStatus } from '../../
       </div>
 
       <!-- MODAL CREACIÓN ORDEN DE COMPRA -->
-      <div class="modal-backdrop" *ngIf="showModal">
+      <dialog appModal class="modal-backdrop" aria-labelledby="form-title" *ngIf="showModal" (cancel)="closeModal()">
         <div class="modal-dialog">
           <div class="modal-header">
-            <h2>Crear Nueva Orden de Compra</h2>
-            <button class="close-btn" (click)="closeModal()"><mat-icon>close</mat-icon></button>
+            <h2 id="form-title">Crear Nueva Orden de Compra</h2>
+            <button type="button" aria-label="Cerrar formulario" class="close-btn" (click)="closeModal()"><mat-icon>close</mat-icon></button>
           </div>
 
           <form [formGroup]="poForm" (ngSubmit)="savePo()">
             <div class="modal-body">
               <div class="form-row">
                 <div class="form-field">
-                  <label>Proveedor *</label>
-                  <select formControlName="supplierId" class="input-ctrl">
+                  <label for="purchases-1">Proveedor *</label>
+                  <select id="purchases-1" formControlName="supplierId" class="input-ctrl">
                     <option [ngValue]="null">Seleccione Proveedor</option>
                     <option *ngFor="let s of suppliers" [ngValue]="s.supplierId">{{ s.companyName }} (RUC: {{ s.taxId }})</option>
                   </select>
                 </div>
 
                 <div class="form-field">
-                  <label>Almacén Destino *</label>
-                  <select formControlName="targetWarehouseId" class="input-ctrl">
+                  <label for="purchases-2">Almacén Destino *</label>
+                  <select id="purchases-2" formControlName="targetWarehouseId" class="input-ctrl">
                     <option [ngValue]="null">Seleccione Almacén</option>
                     <option *ngFor="let w of warehouses" [ngValue]="w.warehouseId">{{ w.name }}</option>
                   </select>
@@ -125,21 +129,21 @@ import { PurchaseOrder, Supplier, Warehouse, Product, OrderStatus } from '../../
                 <div formArrayName="items" class="items-list">
                   <div *ngFor="let item of itemsArray.controls; let i = index" [formGroupName]="i" class="item-row">
                     <div class="form-field flex-2">
-                      <label>Producto *</label>
-                      <select formControlName="productId" class="input-ctrl" (change)="onProductSelected(i)">
+                      <label for="purchases-3-{{ i }}">Producto *</label>
+                      <select id="purchases-3-{{ i }}" formControlName="productId" class="input-ctrl" (change)="onProductSelected(i)">
                         <option [ngValue]="null">Seleccione Producto</option>
                         <option *ngFor="let p of products" [ngValue]="p.productId">[{{ p.sku }}] {{ p.name }}</option>
                       </select>
                     </div>
                     <div class="form-field flex-1">
-                      <label>Cantidad *</label>
-                      <input type="number" step="1" min="1" formControlName="quantity" class="input-ctrl" placeholder="0">
+                      <label for="purchases-4-{{ i }}">Cantidad *</label>
+                      <input id="purchases-4-{{ i }}" type="number" step="1" min="1" formControlName="quantity" class="input-ctrl" placeholder="0">
                     </div>
                     <div class="form-field flex-1">
-                      <label>Precio Unit (S/) *</label>
-                      <input type="number" step="0.01" min="0" formControlName="unitPrice" class="input-ctrl" placeholder="0.00">
+                      <label for="purchases-5-{{ i }}">Precio Unit (S/) *</label>
+                      <input id="purchases-5-{{ i }}" type="number" step="0.01" min="0" formControlName="unitPrice" class="input-ctrl" placeholder="0.00">
                     </div>
-                    <button type="button" class="btn-remove" (click)="removeItem(i)" *ngIf="itemsArray.length > 1">
+                    <button type="button" class="btn-remove" aria-label="Quitar línea {{ i + 1 }}" (click)="removeItem(i)" *ngIf="itemsArray.length > 1">
                       <mat-icon>delete</mat-icon>
                     </button>
                   </div>
@@ -147,28 +151,28 @@ import { PurchaseOrder, Supplier, Warehouse, Product, OrderStatus } from '../../
               </div>
 
               <div class="form-field">
-                <label>Notas de la Orden</label>
-                <textarea formControlName="notes" rows="2" class="input-ctrl" placeholder="Instrucciones de entrega, condiciones comerciales..."></textarea>
+                <label for="purchases-6">Notas de la Orden</label>
+                <textarea id="purchases-6" formControlName="notes" rows="2" class="input-ctrl" placeholder="Instrucciones de entrega, condiciones comerciales..."></textarea>
               </div>
             </div>
 
             <div class="modal-footer">
               <button type="button" class="btn-cancel" (click)="closeModal()">Cancelar</button>
               <button type="submit" class="btn-primary" [disabled]="poForm.invalid || isSaving">
-                <mat-spinner diameter="18" *ngIf="isSaving"></mat-spinner>
+                <mat-spinner aria-label="Procesando" diameter="18" *ngIf="isSaving"></mat-spinner>
                 <span *ngIf="!isSaving">Guardar Orden</span>
               </button>
             </div>
           </form>
         </div>
-      </div>
+      </dialog>
 
       <!-- MODAL RECEPCIÓN DE MERCANCÍA -->
-      <div class="modal-backdrop" *ngIf="showReceiveModal && selectedPo">
+      <dialog appModal class="modal-backdrop" aria-labelledby="receipt-title" *ngIf="showReceiveModal && selectedPo" (cancel)="closeReceiveModal()">
         <div class="modal-dialog">
           <div class="modal-header">
-            <h2>Recepción de Mercancía — OC #{{ selectedPo.poNumber }}</h2>
-            <button class="close-btn" (click)="closeReceiveModal()"><mat-icon>close</mat-icon></button>
+            <h2 id="receipt-title">Recepción de Mercancía — OC #{{ selectedPo.poNumber }}</h2>
+            <button type="button" aria-label="Cerrar formulario" class="close-btn" (click)="closeReceiveModal()"><mat-icon>close</mat-icon></button>
           </div>
 
           <form [formGroup]="receiveForm" (ngSubmit)="submitReceive()">
@@ -186,28 +190,28 @@ import { PurchaseOrder, Supplier, Warehouse, Product, OrderStatus } from '../../
                     <span class="text-muted">Ordenado: {{ selectedPo.items[i]?.quantityOrdered }} | Recibido previo: {{ selectedPo.items[i]?.quantityReceived }}</span>
                   </div>
                   <div class="form-field qty-field">
-                    <label>A Recibir Ahora *</label>
-                    <input type="number" step="0.0001" min="0" formControlName="quantityReceived" class="input-ctrl">
+                    <label for="purchases-7-{{ i }}">A Recibir Ahora *</label>
+                    <input id="purchases-7-{{ i }}" type="number" step="0.0001" min="0" formControlName="quantityReceived" class="input-ctrl">
                   </div>
                 </div>
               </div>
 
               <div class="form-field mt-2">
-                <label>Notas de Recepción / Guía de Remisión Proveedor</label>
-                <input type="text" formControlName="notes" class="input-ctrl" placeholder="Ej: Recibido conforme con Guía T001-00045">
+                <label for="purchases-8">Notas de Recepción / Guía de Remisión Proveedor</label>
+                <input id="purchases-8" type="text" formControlName="notes" class="input-ctrl" placeholder="Ej: Recibido conforme con Guía T001-00045">
               </div>
             </div>
 
             <div class="modal-footer">
               <button type="button" class="btn-cancel" (click)="closeReceiveModal()">Cancelar</button>
               <button type="submit" class="btn-primary" [disabled]="!canReceive || isReceiving">
-                <mat-spinner diameter="18" *ngIf="isReceiving"></mat-spinner>
+                <mat-spinner aria-label="Procesando" diameter="18" *ngIf="isReceiving"></mat-spinner>
                 <span *ngIf="!isReceiving">Confirmar Entrada a Inventario</span>
               </button>
             </div>
           </form>
         </div>
-      </div>
+      </dialog>
     </div>
   `,
   styles: [`
@@ -300,6 +304,8 @@ import { PurchaseOrder, Supplier, Warehouse, Product, OrderStatus } from '../../
   `]
 })
 export class PurchasesComponent implements OnInit {
+  private auth = inject(AuthService);
+  get canManage() { return this.auth.hasRole("ROLE_ADMIN") || this.auth.hasRole("ROLE_MANAGER"); }
   private erpService = inject(ErpService);
   private fb = inject(FormBuilder);
   private notify = inject(NotificationService);

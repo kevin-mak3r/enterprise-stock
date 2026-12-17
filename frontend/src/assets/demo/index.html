@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>EnterpriseStock · Simulador de inventario</title>
+<link rel="stylesheet" href="demo.css">
+<header><strong>EnterpriseStock</strong> <span>Demo interactiva</span></header>
+<main>
+<p class="tag">LOGÍSTICA &nbsp; / &nbsp; REPOSICIÓN</p>
+<h1>Equilibra el inventario</h1>
+<p>Arequipa necesita 12 lectores para cubrir su mínimo. Transfiere unidades desde Lima sin dejarla por debajo de su reserva.</p>
+<div class="grid">
+<section><h2>Lectores de código de barras</h2>
+<p>Existencias por almacén · 60 unidades</p>
+<div id="balances"></div>
+<p id="state" role="status"></p>
+</section>
+<section><h2>Simular transferencia</h2>
+<p>Lima → Arequipa</p>
+<form method="dialog"><label for="qty">Unidades a enviar</label>
+<input id="qty" type="number" min="1" max="20" required value="12" aria-describedby="limit">
+<small id="limit">Máximo inicial de 20 unidades</small>
+<button id="send">Transferir</button></form>
+<button id="reset">Reiniciar escenario</button></section>
+</div>
+<section><h2>Kardex del escenario</h2><ol id="log" aria-live="polite" aria-relevant="additions"><li>Saldo inicial · Lima 40 · Arequipa 8 · Callao 12</li></ol></section>
+<footer>Datos ficticios · Los cambios se descartan al recargar. El ERP completo utiliza Angular, Spring Boot y Oracle.</footer>
+</main>
+<script src="demo.js"></script>
+</html>

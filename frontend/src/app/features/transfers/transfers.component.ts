@@ -1,3 +1,6 @@
+import { AuthService } from '../../core/services/auth.service';
+import { ModalDirective } from '../../modal.directive';
+import { ChangeDetectionStrategy } from '@angular/core';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormArray, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -9,18 +12,19 @@ import { NotificationService } from '../../core/services/notification.service';
 import { StockTransfer, Warehouse, Product } from '../../core/models/models';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-transfers',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule],
+  imports: [ModalDirective, CommonModule, ReactiveFormsModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule],
   template: `
     <div class="transfers-page">
       <!-- HEADER -->
       <div class="page-header">
         <div>
-          <h1>Transferencias de Stock entre Almacenes</h1>
+          <h1>Transferencias</h1>
           <p>Traslados atómicos de inventario con débitos y créditos sincronizados</p>
         </div>
-        <button class="btn-primary" (click)="openCreateModal()">
+        <button *ngIf="canManage" class="btn-primary" (click)="openCreateModal()">
           <mat-icon>add</mat-icon>
           <span>Nueva Transferencia</span>
         </button>
@@ -28,22 +32,22 @@ import { StockTransfer, Warehouse, Product } from '../../core/models/models';
 
       <!-- TABLA DE TRANSFERENCIAS -->
       <div class="erp-card table-card">
-        <div class="loading-state" *ngIf="isLoading">
-          <mat-spinner diameter="35"></mat-spinner>
+        <div class="loading-state" role="status" *ngIf="isLoading">
+          <mat-spinner aria-label="Procesando" diameter="35"></mat-spinner>
           <span>Cargando transferencias registradas...</span>
         </div>
 
-        <div class="table-responsive" *ngIf="!isLoading">
+        <div class="table-responsive" role="region" aria-label="Resultados, desplazamiento horizontal" tabindex="0" *ngIf="!isLoading">
           <table>
             <thead>
               <tr>
-                <th>N° Transferencia</th>
-                <th>Fecha</th>
-                <th>Almacén Origen</th>
-                <th>Almacén Destino</th>
-                <th>Estado</th>
-                <th>Solicitado por</th>
-                <th>Acción</th>
+                <th scope="col">N° Transferencia</th>
+                <th scope="col">Fecha</th>
+                <th scope="col">Almacén Origen</th>
+                <th scope="col">Almacén Destino</th>
+                <th scope="col">Estado</th>
+                <th scope="col">Solicitado por</th>
+                <th scope="col">Acción</th>
               </tr>
             </thead>
             <tbody>
@@ -59,7 +63,7 @@ import { StockTransfer, Warehouse, Product } from '../../core/models/models';
                 </td>
                 <td>{{ t.requestedByUsername }}</td>
                 <td>
-                  <button *ngIf="t.status === 'PENDING'" class="btn-complete" (click)="completeTransfer(t.transferId)">
+                  <button *ngIf="canManage && t.status === 'PENDING'" class="btn-complete" (click)="completeTransfer(t.transferId)">
                     <mat-icon>check_circle</mat-icon>
                     <span>Ejecutar Traslado</span>
                   </button>
@@ -77,26 +81,26 @@ import { StockTransfer, Warehouse, Product } from '../../core/models/models';
       </div>
 
       <!-- MODAL NUEVA TRANSFERENCIA -->
-      <div class="modal-backdrop" *ngIf="showModal">
+      <dialog appModal class="modal-backdrop" aria-labelledby="form-title" *ngIf="showModal" (cancel)="closeModal()">
         <div class="modal-dialog">
           <div class="modal-header">
-            <h2>Crear Solicitud de Transferencia</h2>
-            <button class="close-btn" (click)="closeModal()"><mat-icon>close</mat-icon></button>
+            <h2 id="form-title">Crear Solicitud de Transferencia</h2>
+            <button type="button" aria-label="Cerrar formulario" class="close-btn" (click)="closeModal()"><mat-icon>close</mat-icon></button>
           </div>
 
           <form [formGroup]="transferForm" (ngSubmit)="saveTransfer()">
             <div class="modal-body">
               <div class="form-row">
                 <div class="form-field">
-                  <label>Almacén Origen *</label>
-                  <select formControlName="sourceWarehouseId" class="input-ctrl">
+                  <label for="transfers-1">Almacén Origen *</label>
+                  <select id="transfers-1" formControlName="sourceWarehouseId" class="input-ctrl">
                     <option [ngValue]="null">Seleccione Almacén Origen</option>
                     <option *ngFor="let w of warehouses" [ngValue]="w.warehouseId">{{ w.name }}</option>
                   </select>
                 </div>
                 <div class="form-field">
-                  <label>Almacén Destino *</label>
-                  <select formControlName="destinationWarehouseId" class="input-ctrl">
+                  <label for="transfers-2">Almacén Destino *</label>
+                  <select id="transfers-2" formControlName="destinationWarehouseId" class="input-ctrl">
                     <option [ngValue]="null">Seleccione Almacén Destino</option>
                     <option *ngFor="let w of warehouses" [ngValue]="w.warehouseId">{{ w.name }}</option>
                   </select>
@@ -115,17 +119,17 @@ import { StockTransfer, Warehouse, Product } from '../../core/models/models';
                 <div formArrayName="items" class="items-list">
                   <div *ngFor="let item of itemsArray.controls; let i = index" [formGroupName]="i" class="item-row">
                     <div class="form-field flex-2">
-                      <label>Producto *</label>
-                      <select formControlName="productId" class="input-ctrl">
+                      <label for="transfers-3-{{ i }}">Producto *</label>
+                      <select id="transfers-3-{{ i }}" formControlName="productId" class="input-ctrl">
                         <option [ngValue]="null">Seleccione Producto</option>
                         <option *ngFor="let p of products" [ngValue]="p.productId">[{{ p.sku }}] {{ p.name }}</option>
                       </select>
                     </div>
                     <div class="form-field flex-1">
-                      <label>Cantidad *</label>
-                      <input type="number" step="0.01" min="0.01" formControlName="quantity" class="input-ctrl" placeholder="0.00">
+                      <label for="transfers-4-{{ i }}">Cantidad *</label>
+                      <input id="transfers-4-{{ i }}" type="number" step="0.01" min="0.01" formControlName="quantity" class="input-ctrl" placeholder="0.00">
                     </div>
-                    <button type="button" class="btn-remove" (click)="removeItem(i)" *ngIf="itemsArray.length > 1">
+                    <button type="button" class="btn-remove" aria-label="Quitar línea {{ i + 1 }}" (click)="removeItem(i)" *ngIf="itemsArray.length > 1">
                       <mat-icon>delete</mat-icon>
                     </button>
                   </div>
@@ -133,21 +137,21 @@ import { StockTransfer, Warehouse, Product } from '../../core/models/models';
               </div>
 
               <div class="form-field">
-                <label>Notas / Justificación</label>
-                <textarea formControlName="notes" rows="2" class="input-ctrl" placeholder="Motivo de la transferencia entre sedes..."></textarea>
+                <label for="transfers-5">Notas / Justificación</label>
+                <textarea id="transfers-5" formControlName="notes" rows="2" class="input-ctrl" placeholder="Motivo de la transferencia entre sedes..."></textarea>
               </div>
             </div>
 
             <div class="modal-footer">
               <button type="button" class="btn-cancel" (click)="closeModal()">Cancelar</button>
               <button type="submit" class="btn-primary" [disabled]="transferForm.invalid || isSaving">
-                <mat-spinner diameter="18" *ngIf="isSaving"></mat-spinner>
+                <mat-spinner aria-label="Procesando" diameter="18" *ngIf="isSaving"></mat-spinner>
                 <span *ngIf="!isSaving">Registrar Transferencia</span>
               </button>
             </div>
           </form>
         </div>
-      </div>
+      </dialog>
     </div>
   `,
   styles: [`
@@ -226,6 +230,8 @@ import { StockTransfer, Warehouse, Product } from '../../core/models/models';
   `]
 })
 export class TransfersComponent implements OnInit {
+  private auth = inject(AuthService);
+  get canManage() { return this.auth.hasRole("ROLE_ADMIN") || this.auth.hasRole("ROLE_MANAGER"); }
   private erpService = inject(ErpService);
   private fb = inject(FormBuilder);
   private notify = inject(NotificationService);

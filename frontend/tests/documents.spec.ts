@@ -8,7 +8,8 @@ import {TransfersComponent} from '../src/app/features/transfers/transfers.compon
 import {ErpService} from '../src/app/core/services/erp.service';
 import {NotificationService} from '../src/app/core/services/notification.service';
 
-function fixture() {
+import {AuthService} from '../src/app/core/services/auth.service';
+function fixture(role = 'ROLE_ADMIN') {
   const page = () => of({data:{content:[]}});
   const ok = () => of({data:{poNumber:'P1'}});
   const service = {
@@ -17,7 +18,7 @@ function fixture() {
     createPurchaseOrder:vi.fn(ok), approvePurchaseOrder:vi.fn(ok), receiveGoods:vi.fn(ok),
     createStockTransfer:vi.fn(ok), completeStockTransfer:vi.fn(ok)
   };
-  const injector=createEnvironmentInjector([FormBuilder, {provide:ErpService,useValue:service},
+  const injector=createEnvironmentInjector([{provide:AuthService,useValue:{hasRole:(r:string)=>r===role}},FormBuilder, {provide:ErpService,useValue:service},
     {provide:NotificationService,useValue:{success:vi.fn(),error:vi.fn()}}],null as unknown as EnvironmentInjector);
   return runInInjectionContext(injector,()=>({service,p:new PurchasesComponent(),t:new TransfersComponent()}));
 }
@@ -77,4 +78,13 @@ it('crea y completa una transferencia entre almacenes distintos',()=>{
   t.completeTransfer(9);
   expect(service.completeStockTransfer).toHaveBeenCalledWith(9);
   expect(service.getStockTransfers).toHaveBeenCalledTimes(3);
+});
+
+it('restricts purchase and transfer controls to managers and admins',()=>{
+  for (const role of ['ROLE_ADMIN','ROLE_MANAGER','ROLE_OPERATOR','']) {
+    const {p,t}=fixture(role);
+    const expected=['ROLE_ADMIN','ROLE_MANAGER'].includes(role);
+    expect(p.canManage).toBe(expected);
+    expect(t.canManage).toBe(expected);
+  }
 });

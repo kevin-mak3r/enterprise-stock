@@ -1,3 +1,4 @@
+import { ChangeDetectionStrategy } from '@angular/core';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -9,6 +10,7 @@ import { NotificationService } from '../../core/services/notification.service';
 import { Product, Warehouse, InventoryBalance, InventoryMovement, MovementType } from '../../core/models/models';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-movements',
   standalone: true,
   imports: [CommonModule, ReactiveFormsModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule],
@@ -17,7 +19,7 @@ import { Product, Warehouse, InventoryBalance, InventoryMovement, MovementType }
       <!-- HEADER -->
       <div class="page-header">
         <div>
-          <h1>Gestión Transaccional de Movimientos</h1>
+          <h1>Movimientos de inventario</h1>
           <p>Registro atómico de entradas, salidas y ajustes con control de concurrencia en Oracle Database</p>
         </div>
       </div>
@@ -34,16 +36,16 @@ import { Product, Warehouse, InventoryBalance, InventoryMovement, MovementType }
             <!-- SELECCIÓN ALMACÉN Y PRODUCTO -->
             <div class="form-row">
               <div class="form-field">
-                <label>Almacén *</label>
-                <select formControlName="warehouseId" class="input-ctrl" (change)="checkBalance()">
+                <label for="movements-1">Almacén *</label>
+                <select id="movements-1" formControlName="warehouseId" class="input-ctrl" (change)="checkBalance()">
                   <option [ngValue]="null">Seleccione Almacén</option>
                   <option *ngFor="let w of warehouses" [ngValue]="w.warehouseId">{{ w.name }} ({{ w.code }})</option>
                 </select>
               </div>
 
               <div class="form-field">
-                <label>Producto *</label>
-                <select formControlName="productId" class="input-ctrl" (change)="checkBalance()">
+                <label for="movements-2">Producto *</label>
+                <select id="movements-2" formControlName="productId" class="input-ctrl" (change)="checkBalance()">
                   <option [ngValue]="null">Seleccione Producto</option>
                   <option *ngFor="let p of products" [ngValue]="p.productId">[{{ p.sku }}] {{ p.name }}</option>
                 </select>
@@ -73,8 +75,8 @@ import { Product, Warehouse, InventoryBalance, InventoryMovement, MovementType }
             <!-- TIPO DE MOVIMIENTO Y CANTIDAD -->
             <div class="form-row">
               <div class="form-field">
-                <label>Tipo de Operación *</label>
-                <select formControlName="movementType" class="input-ctrl">
+                <label for="movements-3">Tipo de Operación *</label>
+                <select id="movements-3" formControlName="movementType" class="input-ctrl">
                   <option value="IN_PURCHASE">ENTRADA — Compra de Mercadería</option>
                   <option value="OUT_SALE">SALIDA — Despacho / Venta</option>
                   <option value="ADJUST_IN">AJUSTE (+) — Corrección Positiva</option>
@@ -83,31 +85,31 @@ import { Product, Warehouse, InventoryBalance, InventoryMovement, MovementType }
               </div>
 
               <div class="form-field">
-                <label>Cantidad a Mover *</label>
-                <input type="number" step="0.0001" min="0.0001" formControlName="quantity" class="input-ctrl" placeholder="Ej: 15.00">
+                <label for="movements-4">Cantidad a Mover *</label>
+                <input id="movements-4" type="number" step="0.0001" min="0.0001" formControlName="quantity" class="input-ctrl" placeholder="Ej: 15.00">
               </div>
             </div>
 
             <!-- COSTO Y REFERENCIA -->
             <div class="form-row">
               <div class="form-field">
-                <label>Costo Unitario (S/ - Opcional)</label>
-                <input type="number" step="0.01" formControlName="unitCost" class="input-ctrl" placeholder="Dejar vacío para costo promedio">
+                <label for="movements-5">Costo Unitario (S/ - Opcional)</label>
+                <input id="movements-5" type="number" step="0.01" formControlName="unitCost" class="input-ctrl" placeholder="Dejar vacío para costo promedio">
               </div>
 
               <div class="form-field">
-                <label>Documento de Referencia</label>
-                <input type="text" formControlName="referenceId" class="input-ctrl" placeholder="Ej: FACT-00124 o GUIA-889">
+                <label for="movements-6">Documento de Referencia</label>
+                <input id="movements-6" type="text" formControlName="referenceId" class="input-ctrl" placeholder="Ej: FACT-00124 o GUIA-889">
               </div>
             </div>
 
             <div class="form-field">
-              <label>Observaciones / Motivo</label>
-              <textarea formControlName="notes" rows="2" class="input-ctrl" placeholder="Detalle justificativo de la operación..."></textarea>
+              <label for="movements-7">Observaciones / Motivo</label>
+              <textarea id="movements-7" formControlName="notes" rows="2" class="input-ctrl" placeholder="Detalle justificativo de la operación..."></textarea>
             </div>
 
             <button type="submit" class="btn-primary w-full mt-2" [disabled]="movementForm.invalid || isSubmitting">
-              <mat-spinner diameter="20" *ngIf="isSubmitting"></mat-spinner>
+              <mat-spinner aria-label="Procesando" diameter="20" *ngIf="isSubmitting"></mat-spinner>
               <span *ngIf="!isSubmitting">Ejecutar Transacción en Oracle Database</span>
             </button>
           </form>
@@ -120,16 +122,16 @@ import { Product, Warehouse, InventoryBalance, InventoryMovement, MovementType }
             <h2>Operaciones Recientes en Kardex</h2>
           </div>
 
-          <div class="table-responsive">
+          <div class="table-responsive" role="region" aria-label="Resultados, desplazamiento horizontal" tabindex="0">
             <table>
               <thead>
                 <tr>
-                  <th>N° Movimiento</th>
-                  <th>Tipo</th>
-                  <th>Producto</th>
-                  <th>Cantidad</th>
-                  <th>Saldo Resultante</th>
-                  <th>Operador</th>
+                  <th scope="col">N° Movimiento</th>
+                  <th scope="col">Tipo</th>
+                  <th scope="col">Producto</th>
+                  <th scope="col">Cantidad</th>
+                  <th scope="col">Saldo Resultante</th>
+                  <th scope="col">Operador</th>
                 </tr>
               </thead>
               <tbody>

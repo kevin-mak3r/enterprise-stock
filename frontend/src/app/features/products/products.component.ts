@@ -1,3 +1,6 @@
+import { AuthService } from '../../core/services/auth.service';
+import { ModalDirective } from '../../modal.directive';
+import { ChangeDetectionStrategy } from '@angular/core';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -10,18 +13,19 @@ import { NotificationService } from '../../core/services/notification.service';
 import { Product, Category } from '../../core/models/models';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-products',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatIconModule, MatButtonModule, MatDialogModule, MatProgressSpinnerModule],
+  imports: [ModalDirective, CommonModule, ReactiveFormsModule, MatIconModule, MatButtonModule, MatDialogModule, MatProgressSpinnerModule],
   template: `
     <div class="products-page">
       <!-- HEADER -->
       <div class="page-header">
         <div>
-          <h1>Catálogo Maestro de Productos</h1>
+          <h1>Productos</h1>
           <p>Administración de SKUs, precios de costo/venta y niveles de reposición</p>
         </div>
-        <button class="btn-primary" (click)="openCreateModal()">
+        <button *ngIf="canManage" class="btn-primary" (click)="openCreateModal()">
           <mat-icon>add</mat-icon>
           <span>Nuevo Producto</span>
         </button>
@@ -31,12 +35,12 @@ import { Product, Category } from '../../core/models/models';
       <div class="erp-card filter-card">
         <div class="filter-group">
           <mat-icon>search</mat-icon>
-          <input type="text" placeholder="Buscar por SKU o nombre..." [formControl]="searchControl" class="filter-input">
+          <input type="text" placeholder="Buscar por SKU o nombre..." [formControl]="searchControl" class="filter-input" aria-label="Buscar por SKU o nombre">
         </div>
 
         <div class="filter-group">
           <mat-icon>category</mat-icon>
-          <select [formControl]="categoryControl" class="filter-select">
+          <select [formControl]="categoryControl" class="filter-select" aria-label="Categoría">
             <option [ngValue]="null">Todas las Categorías</option>
             <option *ngFor="let cat of categories" [ngValue]="cat.categoryId">{{ cat.name }}</option>
           </select>
@@ -49,24 +53,24 @@ import { Product, Category } from '../../core/models/models';
 
       <!-- TABLA DE PRODUCTOS -->
       <div class="erp-card table-card">
-        <div class="loading-state" *ngIf="isLoading">
-          <mat-spinner diameter="35"></mat-spinner>
+        <div class="loading-state" role="status" *ngIf="isLoading">
+          <mat-spinner aria-label="Procesando" diameter="35"></mat-spinner>
           <span>Cargando productos...</span>
         </div>
 
-        <div class="table-responsive" *ngIf="!isLoading">
+        <div class="table-responsive" role="region" aria-label="Resultados, desplazamiento horizontal" tabindex="0" *ngIf="!isLoading">
           <table>
             <thead>
               <tr>
-                <th>SKU</th>
-                <th>Código de Barras</th>
-                <th>Producto</th>
-                <th>Categoría</th>
-                <th>Costo</th>
-                <th>Precio Venta</th>
-                <th>Stock Total</th>
-                <th>Mín / Máx</th>
-                <th>Estado</th>
+                <th scope="col">SKU</th>
+                <th scope="col">Código de Barras</th>
+                <th scope="col">Producto</th>
+                <th scope="col">Categoría</th>
+                <th scope="col">Costo</th>
+                <th scope="col">Precio Venta</th>
+                <th scope="col">Stock Total</th>
+                <th scope="col">Mín / Máx</th>
+                <th scope="col">Estado</th>
               </tr>
             </thead>
             <tbody>
@@ -101,11 +105,11 @@ import { Product, Category } from '../../core/models/models';
       </div>
 
       <!-- MODAL CREACIÓN DE PRODUCTO -->
-      <div class="modal-backdrop" *ngIf="showModal">
+      <dialog appModal class="modal-backdrop" aria-labelledby="form-title" *ngIf="showModal" (cancel)="closeModal()">
         <div class="modal-dialog">
           <div class="modal-header">
-            <h2>Crear Nuevo Producto</h2>
-            <button class="close-btn" (click)="closeModal()">
+            <h2 id="form-title">Crear Nuevo Producto</h2>
+            <button type="button" aria-label="Cerrar formulario" class="close-btn" (click)="closeModal()">
               <mat-icon>close</mat-icon>
             </button>
           </div>
@@ -114,58 +118,58 @@ import { Product, Category } from '../../core/models/models';
             <div class="modal-body">
               <div class="form-row">
                 <div class="form-field">
-                  <label>SKU (Código único) *</label>
-                  <input type="text" formControlName="sku" placeholder="Ej: PRD-LPT-010" class="input-ctrl">
+                  <label for="products-1">SKU (Código único) *</label>
+                  <input id="products-1" type="text" formControlName="sku" placeholder="Ej: PRD-LPT-010" class="input-ctrl">
                 </div>
                 <div class="form-field">
-                  <label>Código de Barras</label>
-                  <input type="text" formControlName="barcode" placeholder="Ej: 775123456789" class="input-ctrl">
+                  <label for="products-2">Código de Barras</label>
+                  <input id="products-2" type="text" formControlName="barcode" placeholder="Ej: 775123456789" class="input-ctrl">
                 </div>
               </div>
 
               <div class="form-field">
-                <label>Nombre del Producto *</label>
-                <input type="text" formControlName="name" placeholder="Ej: Laptop Dell XPS 15" class="input-ctrl">
+                <label for="products-3">Nombre del Producto *</label>
+                <input id="products-3" type="text" formControlName="name" placeholder="Ej: Laptop Dell XPS 15" class="input-ctrl">
               </div>
 
               <div class="form-field">
-                <label>Descripción</label>
-                <textarea formControlName="description" rows="2" placeholder="Detalles técnicos..." class="input-ctrl"></textarea>
+                <label for="products-4">Descripción</label>
+                <textarea id="products-4" formControlName="description" rows="2" placeholder="Detalles técnicos..." class="input-ctrl"></textarea>
               </div>
 
               <div class="form-row">
                 <div class="form-field">
-                  <label>Categoría *</label>
-                  <select formControlName="categoryId" class="input-ctrl">
+                  <label for="products-5">Categoría *</label>
+                  <select id="products-5" formControlName="categoryId" class="input-ctrl">
                     <option [ngValue]="null">Seleccione Categoría</option>
                     <option *ngFor="let cat of categories" [ngValue]="cat.categoryId">{{ cat.name }}</option>
                   </select>
                 </div>
                 <div class="form-field">
-                  <label>Unidad de Medida</label>
-                  <input type="text" formControlName="unitOfMeasure" placeholder="UND, PAR, CJA..." class="input-ctrl">
+                  <label for="products-6">Unidad de Medida</label>
+                  <input id="products-6" type="text" formControlName="unitOfMeasure" placeholder="UND, PAR, CJA..." class="input-ctrl">
                 </div>
               </div>
 
               <div class="form-row">
                 <div class="form-field">
-                  <label>Precio Costo (S/) *</label>
-                  <input type="number" step="0.01" formControlName="costPrice" class="input-ctrl">
+                  <label for="products-7">Precio Costo (S/) *</label>
+                  <input id="products-7" type="number" step="0.01" formControlName="costPrice" class="input-ctrl">
                 </div>
                 <div class="form-field">
-                  <label>Precio Venta (S/) *</label>
-                  <input type="number" step="0.01" formControlName="sellingPrice" class="input-ctrl">
+                  <label for="products-8">Precio Venta (S/) *</label>
+                  <input id="products-8" type="number" step="0.01" formControlName="sellingPrice" class="input-ctrl">
                 </div>
               </div>
 
               <div class="form-row">
                 <div class="form-field">
-                  <label>Stock Mínimo Alerta</label>
-                  <input type="number" formControlName="minStockLevel" class="input-ctrl">
+                  <label for="products-9">Stock Mínimo Alerta</label>
+                  <input id="products-9" type="number" formControlName="minStockLevel" class="input-ctrl">
                 </div>
                 <div class="form-field">
-                  <label>Stock Máximo Capacidad</label>
-                  <input type="number" formControlName="maxStockLevel" class="input-ctrl">
+                  <label for="products-10">Stock Máximo Capacidad</label>
+                  <input id="products-10" type="number" formControlName="maxStockLevel" class="input-ctrl">
                 </div>
               </div>
             </div>
@@ -173,13 +177,13 @@ import { Product, Category } from '../../core/models/models';
             <div class="modal-footer">
               <button type="button" class="btn-cancel" (click)="closeModal()">Cancelar</button>
               <button type="submit" class="btn-primary" [disabled]="productForm.invalid || isSaving">
-                <mat-spinner diameter="18" *ngIf="isSaving"></mat-spinner>
+                <mat-spinner aria-label="Procesando" diameter="18" *ngIf="isSaving"></mat-spinner>
                 <span *ngIf="!isSaving">Guardar en Oracle</span>
               </button>
             </div>
           </form>
         </div>
-      </div>
+      </dialog>
     </div>
   `,
   styles: [`
@@ -370,6 +374,8 @@ import { Product, Category } from '../../core/models/models';
   `]
 })
 export class ProductsComponent implements OnInit {
+  private auth = inject(AuthService);
+  get canManage() { return this.auth.hasRole("ROLE_ADMIN") || this.auth.hasRole("ROLE_MANAGER"); }
   private erpService = inject(ErpService);
   private fb = inject(FormBuilder);
   private notify = inject(NotificationService);

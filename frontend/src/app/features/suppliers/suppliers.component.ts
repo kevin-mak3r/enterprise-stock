@@ -1,3 +1,6 @@
+import { AuthService } from '../../core/services/auth.service';
+import { ModalDirective } from '../../modal.directive';
+import { ChangeDetectionStrategy } from '@angular/core';
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -9,39 +12,40 @@ import { NotificationService } from '../../core/services/notification.service';
 import { Supplier } from '../../core/models/models';
 
 @Component({
+  changeDetection: ChangeDetectionStrategy.Eager,
   selector: 'app-suppliers',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule],
+  imports: [ModalDirective, CommonModule, ReactiveFormsModule, MatIconModule, MatButtonModule, MatProgressSpinnerModule],
   template: `
     <div class="suppliers-page">
       <div class="page-header">
         <div>
-          <h1>Directorio de Proveedores Comerciales</h1>
+          <h1>Proveedores</h1>
           <p>Gestión de socios de abastecimiento, RUCs y contactos logísticos</p>
         </div>
-        <button class="btn-primary" (click)="openCreateModal()">
+        <button *ngIf="canManage" class="btn-primary" (click)="openCreateModal()">
           <mat-icon>person_add</mat-icon>
           <span>Nuevo Proveedor</span>
         </button>
       </div>
 
       <div class="erp-card table-card">
-        <div class="loading-state" *ngIf="isLoading">
-          <mat-spinner diameter="35"></mat-spinner>
+        <div class="loading-state" role="status" *ngIf="isLoading">
+          <mat-spinner aria-label="Procesando" diameter="35"></mat-spinner>
           <span>Cargando proveedores...</span>
         </div>
 
-        <div class="table-responsive" *ngIf="!isLoading">
+        <div class="table-responsive" role="region" aria-label="Resultados, desplazamiento horizontal" tabindex="0" *ngIf="!isLoading">
           <table>
             <thead>
               <tr>
-                <th>RUC / Tax ID</th>
-                <th>Razón Social</th>
-                <th>Contacto Principal</th>
-                <th>Correo Electrónico</th>
-                <th>Teléfono</th>
-                <th>Ciudad</th>
-                <th>Estado</th>
+                <th scope="col">RUC / Tax ID</th>
+                <th scope="col">Razón Social</th>
+                <th scope="col">Contacto Principal</th>
+                <th scope="col">Correo Electrónico</th>
+                <th scope="col">Teléfono</th>
+                <th scope="col">Ciudad</th>
+                <th scope="col">Estado</th>
               </tr>
             </thead>
             <tbody>
@@ -63,63 +67,63 @@ import { Supplier } from '../../core/models/models';
       </div>
 
       <!-- MODAL CREACIÓN PROVEEDOR -->
-      <div class="modal-backdrop" *ngIf="showModal">
+      <dialog appModal class="modal-backdrop" aria-labelledby="form-title" *ngIf="showModal" (cancel)="closeModal()">
         <div class="modal-dialog">
           <div class="modal-header">
-            <h2>Crear Nuevo Proveedor</h2>
-            <button class="close-btn" (click)="closeModal()"><mat-icon>close</mat-icon></button>
+            <h2 id="form-title">Crear Nuevo Proveedor</h2>
+            <button type="button" aria-label="Cerrar formulario" class="close-btn" (click)="closeModal()"><mat-icon>close</mat-icon></button>
           </div>
 
           <form [formGroup]="supForm" (ngSubmit)="saveSupplier()">
             <div class="modal-body">
               <div class="form-row">
                 <div class="form-field">
-                  <label>RUC / Tax ID (Número Fiscal) *</label>
-                  <input type="text" formControlName="taxId" placeholder="Ej: 20601234567" class="input-ctrl">
+                  <label for="suppliers-1">RUC / Tax ID (Número Fiscal) *</label>
+                  <input id="suppliers-1" type="text" formControlName="taxId" placeholder="Ej: 20601234567" class="input-ctrl">
                 </div>
                 <div class="form-field">
-                  <label>Ciudad</label>
-                  <input type="text" formControlName="city" placeholder="Ej: Lima" class="input-ctrl">
+                  <label for="suppliers-2">Ciudad</label>
+                  <input id="suppliers-2" type="text" formControlName="city" placeholder="Ej: Lima" class="input-ctrl">
                 </div>
               </div>
 
               <div class="form-field">
-                <label>Razón Social / Empresa *</label>
-                <input type="text" formControlName="companyName" placeholder="Ej: Aceros y Suministros S.A.C." class="input-ctrl">
+                <label for="suppliers-3">Razón Social / Empresa *</label>
+                <input id="suppliers-3" type="text" formControlName="companyName" placeholder="Ej: Aceros y Suministros S.A.C." class="input-ctrl">
               </div>
 
               <div class="form-row">
                 <div class="form-field">
-                  <label>Persona de Contacto</label>
-                  <input type="text" formControlName="contactName" placeholder="Ej: Miguel Ángel Paredes" class="input-ctrl">
+                  <label for="suppliers-4">Persona de Contacto</label>
+                  <input id="suppliers-4" type="text" formControlName="contactName" placeholder="Ej: Miguel Ángel Paredes" class="input-ctrl">
                 </div>
                 <div class="form-field">
-                  <label>Teléfono</label>
-                  <input type="text" formControlName="phone" placeholder="Ej: +51 1 4567890" class="input-ctrl">
+                  <label for="suppliers-5">Teléfono</label>
+                  <input id="suppliers-5" type="text" formControlName="phone" placeholder="Ej: +51 1 4567890" class="input-ctrl">
                 </div>
               </div>
 
               <div class="form-field">
-                <label>Correo Electrónico</label>
-                <input type="email" formControlName="email" placeholder="ventas@proveedor.pe" class="input-ctrl">
+                <label for="suppliers-6">Correo Electrónico</label>
+                <input id="suppliers-6" type="email" formControlName="email" placeholder="ventas@proveedor.pe" class="input-ctrl">
               </div>
 
               <div class="form-field">
-                <label>Dirección Fiscal</label>
-                <input type="text" formControlName="address" placeholder="Av. Los Ingenieros 340" class="input-ctrl">
+                <label for="suppliers-7">Dirección Fiscal</label>
+                <input id="suppliers-7" type="text" formControlName="address" placeholder="Av. Los Ingenieros 340" class="input-ctrl">
               </div>
             </div>
 
             <div class="modal-footer">
               <button type="button" class="btn-cancel" (click)="closeModal()">Cancelar</button>
               <button type="submit" class="btn-primary" [disabled]="supForm.invalid || isSaving">
-                <mat-spinner diameter="18" *ngIf="isSaving"></mat-spinner>
+                <mat-spinner aria-label="Procesando" diameter="18" *ngIf="isSaving"></mat-spinner>
                 <span *ngIf="!isSaving">Guardar en Oracle</span>
               </button>
             </div>
           </form>
         </div>
-      </div>
+      </dialog>
     </div>
   `,
   styles: [`
@@ -162,6 +166,8 @@ import { Supplier } from '../../core/models/models';
   `]
 })
 export class SuppliersComponent implements OnInit {
+  private auth = inject(AuthService);
+  get canManage() { return this.auth.hasRole("ROLE_ADMIN") || this.auth.hasRole("ROLE_MANAGER"); }
   private erpService = inject(ErpService);
   private fb = inject(FormBuilder);
   private notify = inject(NotificationService);
